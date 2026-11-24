@@ -1,0 +1,12 @@
+[
+  {
+    "id": "e80de2169c90",
+    "name": "Dhanush Nallam",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 3,
+    "speech_sec": 9.76,
+    "chunk_consistency": 0.8939,
+    "enrolled_utc": "2026-11-24T08:42:26Z"
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "format": "echoflow-artifacts-v2",
+  "created_utc": "2026-11-22T10:43:38Z",
+  "smoke": false,
+  "files": {
+    "figures/largescale_der_per_language.png": "d45b2e5a3e9b642b11263fa7e6082ada513b91f581cecceb2ba9c22de5901cb7",
+    "figures/largescale_kta_vs_alpha.png": "351831d3a4fd015c8460ad2ca4877a36d30eb12550efdfeeca1f7950591e149f",
+    "figures/largescale_model_comparison.png": "7ec2cf5afb173135f2c544826c7a179de29437fa46ba97096ccb4da38d06a889",
+    "figures/largescale_per_language_accuracy.png": "04a93fd37da26ae80f909dd34bad923c9e722d9bb4c564f3877c218a7f950bd8",
+    "metrics/largescale_multilingual_results.json": "b75bbe6ae4df83b18bc23bde72462e8b8ae8d69b7e4ec4132b2c1e171ce76c0c",
+    "models/multilingual/echoflow_v2_routers.joblib": "4fc3ba8f45db7511c4bfb52383bd8ab1c488cb888bf83ab154482f7d707250d1"
+  },
+  "summary": {
+    "cosine": {
+      "accuracy": 1.0,
+      "AUROC": 0.9822695035460993
+    },
+    "rbf_192": {
+      "accuracy": 1.0,
+      "AUROC": 0.9879432624113476
+    },
+    "rbf_pca6": {
+      "accuracy": 1.0,
+      "AUROC": 0.9921985815602836
+    },
+    "quantum_k6": {
+      "accuracy": 1.0,
+      "AUROC": 0.976595744680851
+    },
+    "diarization_test_DER": NaN,
+    "n_enrolled": 10
+  }
+}

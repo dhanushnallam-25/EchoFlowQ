@@ -1,0 +1,193 @@
+{
+  "protocol": {
+    "languages": {
+      "kn": "Kannada",
+      "hi": "Hindi",
+      "ta": "Tamil",
+      "te": "Telugu",
+      "ml": "Malayalam",
+      "bn": "Bengali",
+      "pa": "Punjabi",
+      "en": "English"
+    },
+    "enrolled_per_language": 10,
+    "clips_per_enrolled": 20,
+    "impostors_per_language": 5,
+    "clips_per_impostor": 8,
+    "duration_filter_s": [
+      2.5,
+      12.0
+    ],
+    "splits": "per enrolled speaker contiguous 70/15/15; impostors alternate impostor_test / impostor_cal by speaker",
+    "tuning": "C/\u03b3 and C/\u03b1 on val; \u03c4 on val + impostor_cal; AHC threshold on val mixtures",
+    "smoke": false
+  },
+  "n_utterances": 328,
+  "n_streamed": 0,
+  "n_enrolled_speakers": 10,
+  "n_impostors": 5,
+  "split_sizes": {
+    "train": 184,
+    "val": 47,
+    "test": 47,
+    "impostor_test": 30,
+    "impostor_cal": 20
+  },
+  "baseline_merged": true,
+  "pca_k6_explained_variance": 0.567461517678505,
+  "hyperparameters": {
+    "rbf_192": {
+      "C": 1,
+      "gamma": 0.00032552084303461015
+    },
+    "rbf_pca6": {
+      "C": 0.1,
+      "gamma": 0.03671320527791977
+    },
+    "quantum_k6": {
+      "C": 0.1,
+      "alpha": 0.05
+    }
+  },
+  "tau": {
+    "cosine": 0.6941155791282654,
+    "rbf_192": 9.290297989738677,
+    "rbf_pca6": 9.289978625617424,
+    "quantum_k6": 9.283890777167287
+  },
+  "KTA_train": {
+    "rbf_192": 0.884716188418951,
+    "rbf_pca6": 0.9680452683184911,
+    "quantum_k6": 0.9076989323943827,
+    "quantum_by_alpha": {
+      "0.01": 0.5088681730696107,
+      "0.02": 0.7338587858357953,
+      "0.05": 0.9076989323943827,
+      "0.1": 0.7533363940358105,
+      "0.2": 0.5181918421367617,
+      "0.5": 0.2674278648279538,
+      "1.0": 0.22316831703952075
+    }
+  },
+  "results": {
+    "cosine": {
+      "name": "Cosine (ECAPA-192)",
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "test_macro_precision": 1.0,
+      "test_macro_recall": 1.0,
+      "per_language_accuracy": {
+        "Kannada": 1.0
+      },
+      "errors": 0,
+      "cross_language_errors": 0,
+      "open_set": {
+        "tau": 0.6941155791282654,
+        "AUROC_known_vs_unknown": 0.9822695035460993,
+        "CCR": 0.9361702127659575,
+        "FRR": 0.06382978723404255,
+        "TRR": 0.9666666666666667,
+        "FAR": 0.03333333333333333
+      }
+    },
+    "rbf_192": {
+      "name": "Classical RBF-SVM (192-D)",
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "test_macro_precision": 1.0,
+      "test_macro_recall": 1.0,
+      "per_language_accuracy": {
+        "Kannada": 1.0
+      },
+      "errors": 0,
+      "cross_language_errors": 0,
+      "open_set": {
+        "tau": 9.290297989738677,
+        "AUROC_known_vs_unknown": 0.9879432624113476,
+        "CCR": 0.9361702127659575,
+        "FRR": 0.06382978723404255,
+        "TRR": 1.0,
+        "FAR": 0.0
+      }
+    },
+    "rbf_pca6": {
+      "name": "Classical RBF-SVM (PCA-6)",
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "test_macro_precision": 1.0,
+      "test_macro_recall": 1.0,
+      "per_language_accuracy": {
+        "Kannada": 1.0
+      },
+      "errors": 0,
+      "cross_language_errors": 0,
+      "open_set": {
+        "tau": 9.289978625617424,
+        "AUROC_known_vs_unknown": 0.9921985815602836,
+        "CCR": 0.9574468085106383,
+        "FRR": 0.0425531914893617,
+        "TRR": 1.0,
+        "FAR": 0.0
+      }
+    },
+    "quantum_k6": {
+      "name": "Hybrid Quantum ZZ-SVM (6 qubits)",
+      "test_accuracy": 1.0,
+      "test_macro_f1": 1.0,
+      "test_macro_precision": 1.0,
+      "test_macro_recall": 1.0,
+      "per_language_accuracy": {
+        "Kannada": 1.0
+      },
+      "errors": 0,
+      "cross_language_errors": 0,
+      "open_set": {
+        "tau": 9.283890777167287,
+        "AUROC_known_vs_unknown": 0.976595744680851,
+        "CCR": 0.8723404255319149,
+        "FRR": 0.1276595744680851,
+        "TRR": 0.9333333333333333,
+        "FAR": 0.06666666666666667
+      }
+    }
+  },
+  "diarization": {
+    "threshold": 0.75,
+    "val_grid": {
+      "0.3": NaN,
+      "0.35": NaN,
+      "0.4": NaN,
+      "0.45": NaN,
+      "0.5": NaN,
+      "0.55": NaN,
+      "0.6": NaN,
+      "0.65": NaN,
+      "0.7": NaN,
+      "0.75": NaN,
+      "0.8": NaN,
+      "0.85": NaN,
+      "0.9": NaN
+    },
+    "per_language": {},
+    "n_val_mixtures": 0,
+    "n_test_mixtures": 0,
+    "overall": {
+      "DER": NaN,
+      "miss": NaN,
+      "false_alarm": NaN,
+      "confusion": NaN
+    }
+  },
+  "runtime_s": {
+    "quantum_states": 23.425175428390503,
+    "rbf_tuning": 0.5815789699554443
+  },
+  "device": "cuda",
+  "versions": {
+    "python": "3.13.16",
+    "scikit-learn": "1.9.1",
+    "qiskit": "2.6.2",
+    "numpy": "2.4.6",
+    "torch": "2.14.1+cu130"
+  }
+}
