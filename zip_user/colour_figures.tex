@@ -1,0 +1,39 @@
+%% Colour figure sheet: print this single page IN COLOUR and attach it after the black-and-white report.
+%% Fig. numbers match the report. Fig. 4 (system flowchart) is drawn in LaTeX and has no colour, so it is not repeated.
+\documentclass[a4paper,landscape]{article}
+\usepackage[margin=8mm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\graphicspath{{figures/}}
+\pagestyle{empty}
+\setlength{\tabcolsep}{2pt}
+\newcommand{\figcell}[2]{\begin{minipage}[c]{0.235\linewidth}\centering
+  \includegraphics[width=\linewidth,height=2.8cm,keepaspectratio]{#1}\\[-1pt]{\scriptsize\textbf{#2}}\end{minipage}}
+\begin{document}
+\begin{center}{\small\textbf{EchoFlow-Q -- all figures in colour (Figures 1--21 of the report, except the flowchart in Fig.~4)}}\end{center}
+\vspace{-2mm}
+\noindent
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}cccc@{}}
+\figcell{pca_explained_variance}{Fig.~1}&
+\figcell{svd_spectrum}{Fig.~2}&
+\figcell{quantum_feature_map_circuit}{Fig.~3}&
+\figcell{openset_router_comparison}{Fig.~5}\\
+\figcell{openset_confusion_k10}{Fig.~6}&
+\figcell{kta_vs_alpha}{Fig.~7}&
+\figcell{kernel_gram_comparison}{Fig.~8}&
+\figcell{kernel_block_means}{Fig.~9}\\
+\figcell{few_shot_classical_vs_quantum}{Fig.~10}&
+\figcell{robustness_curves}{Fig.~11}&
+\figcell{diarization_timeline}{Fig.~12}&
+\figcell{der_breakdown}{Fig.~13}\\
+\figcell{ui_dashboard}{Fig.~14}&
+\figcell{ui_transcript}{Fig.~15}&
+\figcell{live_cohort_timeline}{Fig.~16}&
+\figcell{live_cohort_threshold}{Fig.~17}\\
+\figcell{multidataset_cosine}{Fig.~18}&
+\figcell{ecapa_covariance_heatmap}{Fig.~19}&
+\figcell{pca_2d_speakers}{Fig.~20}&
+\figcell{ui_speakers}{Fig.~21}\\
+\end{tabular}
+\end{document}

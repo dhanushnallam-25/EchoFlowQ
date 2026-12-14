@@ -5,8 +5,11 @@ Storage (results/custom_speakers/):
   embeddings.npz  {id: 192-D L2-normalised centroid}
 Enrollment per sample: decode → 16 kHz mono → DC removal → Silero VAD (speech only) → concatenate speech →
 cut into ~3 s chunks (≥1.5 s) → ECAPA-TDNN embedding per chunk (L2) → centroid = L2(mean of all chunk embeddings).
-Matching: cosine similarity between a query embedding (e.g. a diarization-cluster centroid) and each centroid;
-best match wins if ≥ threshold (default 0.68).
+Matching: cosine similarity between an L2-normalised query embedding (a diarization turn or cluster centroid)
+and each L2-normalised centroid; best match wins if ≥ threshold (default 0.50).
+
+Every input (microphone recording from st.audio_input, uploaded file, path, raw bytes or (array, sr)) is decoded
+to mono 16 kHz float32 before VAD and ECAPA-TDNN encode_batch(), exactly like the meeting audio in the pipeline.
 """
 from __future__ import annotations
 
@@ -26,7 +29,8 @@ from src.preprocessing.audio_cleaning import remove_dc
 from src.preprocessing.audio_loader import resample, to_mono
 
 REGISTRY_DIR = PROJECT_ROOT / "results/custom_speakers"
-DEFAULT_THRESHOLD = 0.68
+DEFAULT_THRESHOLD = 0.50            # cosine; enrollment (mic) vs meeting (file) audio differ in channel, so cross-session
+THRESHOLD_RANGE = (0.35, 0.85)      # same-speaker scores are well below the 0.78 same-session mean
 SR = 16_000
 CHUNK_SEC, MIN_CHUNK_SEC, MIN_SPEECH_SEC = 3.0, 1.5, 2.0
 GENDERS = ("Female", "Male")
@@ -36,27 +40,49 @@ class RegistrationError(ValueError):
     pass
 
 
+def l2(x: np.ndarray, eps: float = 1e-10) -> np.ndarray:
+    """Row-wise emb / ‖emb‖ (works for one vector or a stack)."""
+    x = np.asarray(x, np.float32)
+    return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), eps)
+
+
+def _mono_16k(wav, sr: int) -> np.ndarray:
+    """Any channel layout → mono, any rate → 16 kHz, float32. Handles (n,), (n, ch) and channels-first (ch, n)."""
+    wav = np.asarray(wav, np.float32)
+    if wav.ndim == 2:
+        wav = wav.mean(axis=0) if wav.shape[0] < wav.shape[1] and wav.shape[0] <= 8 else to_mono(wav)
+    elif wav.ndim != 1:
+        raise RegistrationError(f"unsupported audio shape {wav.shape}")
+    return np.ascontiguousarray(resample(wav, int(sr), SR), dtype=np.float32)
+
+
 def _decode(sample) -> np.ndarray:
-    """path | bytes | file-like (Streamlit UploadedFile) | (wav, sr) → 16 kHz mono float32."""
-    if isinstance(sample, tuple):
-        wav, sr = sample
-        return resample(to_mono(np.asarray(wav, np.float32)), int(sr))
-    if isinstance(sample, (str, Path)):
-        from src.preprocessing.audio_loader import load_audio
-        return load_audio(sample)[0]
-    data = sample if isinstance(sample, (bytes, bytearray)) else sample.getvalue()
+    """path | bytes | file-like (st.audio_input / st.file_uploader UploadedFile) | (wav, sr) → 16 kHz mono float32."""
+    name = str(getattr(sample, "name", sample if isinstance(sample, (str, Path)) else "sample"))
     try:
-        wav, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=False)
-    except Exception:                                    # e.g. m4a/aac → librosa/audioread via a temp file
-        import librosa
-        name = getattr(sample, "name", "sample.bin")
-        with tempfile.NamedTemporaryFile(suffix=Path(name).suffix or ".bin", delete=False) as f:
-            f.write(data); tmp = f.name
+        if isinstance(sample, tuple):
+            wav, sr = sample
+            return _mono_16k(wav, sr)
+        if isinstance(sample, (str, Path)):
+            data = Path(sample).read_bytes()
+        else:
+            data = bytes(sample) if isinstance(sample, (bytes, bytearray)) else sample.getvalue()
         try:
-            wav, sr = librosa.load(tmp, sr=None, mono=True)
-        finally:
-            os.unlink(tmp)
-    return resample(to_mono(np.asarray(wav, np.float32)), int(sr))
+            wav, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=False)
+        except Exception:                                # e.g. mp3/m4a/aac → librosa via a temp file
+            import librosa
+            with tempfile.NamedTemporaryFile(suffix=Path(name).suffix or ".bin", delete=False) as f:
+                f.write(data); tmp = f.name
+            try:
+                wav, sr = librosa.load(tmp, sr=None, mono=False)
+            finally:
+                os.unlink(tmp)
+        return _mono_16k(wav, sr)
+    except RegistrationError:
+        raise
+    except Exception as e:                               # surface as a form error instead of crashing the app
+        raise RegistrationError(f"could not decode '{Path(name).name}' ({type(e).__name__}). "
+                                "Use WAV, MP3, FLAC or OGG (3GP/AMR phone recordings need converting first).") from e
 
 
 def speech_chunks(wav: np.ndarray) -> list[np.ndarray]:
@@ -80,7 +106,8 @@ class CustomRegistry:
 
     def reload(self) -> "CustomRegistry":
         self.speakers: list[dict] = json.loads(self.meta_path.read_text(encoding="utf-8")) if self.meta_path.exists() else []
-        self.centroids: dict[str, np.ndarray] = dict(np.load(self.emb_path)) if self.emb_path.exists() else {}
+        raw = dict(np.load(self.emb_path)) if self.emb_path.exists() else {}
+        self.centroids: dict[str, np.ndarray] = {k: l2(v.reshape(-1)) for k, v in raw.items()}   # enforce ‖μ‖ = 1
         self.speakers = [s for s in self.speakers if s["id"] in self.centroids]
         return self
 
@@ -113,12 +140,12 @@ class CustomRegistry:
 
         embs, speech_sec = [], 0.0
         for smp in samples:
-            for c in speech_chunks(_decode(smp)):
-                embs.append(embed(c)); speech_sec += len(c) / SR
+            for c in speech_chunks(_decode(smp)):                     # mono 16 kHz → VAD → 3 s chunks
+                embs.append(embed(c, SR)); speech_sec += len(c) / SR  # encode_batch → 192-D
         if speech_sec < MIN_SPEECH_SEC or not embs:
             raise RegistrationError(f"only {speech_sec:.1f}s of speech detected — record at least ~5 s of clear speech")
-        E = np.stack(embs)
-        centroid = E.mean(0); centroid /= np.linalg.norm(centroid)
+        E = l2(np.stack(embs))                                        # each chunk: emb / ‖emb‖
+        centroid = l2(E.mean(0))                                      # centroid:   μ / ‖μ‖
         for s in existing:
             self._drop(s["id"])
         sid = uuid.uuid4().hex[:12]
@@ -149,16 +176,21 @@ class CustomRegistry:
         os.replace(tmp_meta, self.meta_path); os.replace(tmp_emb, self.emb_path)       # atomic swap
 
     # ---------------------------------------------------------------- matching
-    def match_many(self, E: np.ndarray, threshold: float = DEFAULT_THRESHOLD) -> list[tuple[str | None, float]]:
-        """For each row of E: (registered name or None, best cosine similarity)."""
+    def best_matches(self, E: np.ndarray) -> list[tuple[str | None, float]]:
+        """For each row of E: (closest registered name, its cosine similarity), regardless of any threshold.
+        Both sides are L2-normalised here, so the dot product is exactly the cosine."""
         E = np.atleast_2d(np.asarray(E, np.float32))
         if not self.speakers:
             return [(None, float("nan"))] * len(E)
         names = [s["name"] for s in self.speakers]
-        C = np.stack([self.centroids[s["id"]] for s in self.speakers])
-        S = (E / np.linalg.norm(E, axis=1, keepdims=True)) @ C.T
+        C = l2(np.stack([self.centroids[s["id"]] for s in self.speakers]))
+        S = l2(E) @ C.T
         j = S.argmax(1)
-        return [(names[k] if S[i, k] >= threshold else None, float(S[i, k])) for i, k in enumerate(j)]
+        return [(names[k], float(S[i, k])) for i, k in enumerate(j)]
+
+    def match_many(self, E: np.ndarray, threshold: float = DEFAULT_THRESHOLD) -> list[tuple[str | None, float]]:
+        """For each row of E: (registered name if cosine ≥ threshold else None, best cosine similarity)."""
+        return [(n if n is not None and s >= threshold else None, s) for n, s in self.best_matches(E)]
 
     def match_custom_speaker(self, embedding: np.ndarray, threshold: float = DEFAULT_THRESHOLD) -> tuple[str | None, float]:
         return self.match_many(embedding, threshold)[0]

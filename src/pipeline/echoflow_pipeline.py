@@ -22,11 +22,11 @@ import numpy as np
 import soundfile as sf
 
 from src.data.hf_utils import PROJECT_ROOT
-from src.diarization.clustering import centroids, cluster, windows_to_turns
+from src.diarization.clustering import centroids, cluster, turn_embeddings, windows_to_turns
 from src.diarization.segment_embedder import embed_recording
 from src.diarization.custom_registry import DEFAULT_THRESHOLD, REGISTRY_DIR, CustomRegistry
 from src.diarization.speaker_assigner import (LARGESCALE_BUNDLE, MODEL_SETS, UNKNOWN, available_model_sets, build_routers,
-                                              load_largescale_bundle, route_clusters, speaker_genders)
+                                              load_largescale_bundle, route_clusters, route_turns, speaker_genders)
 from src.features.ecapa import load_encoder
 from src.preprocessing.audio_cleaning import peak_normalize, remove_dc
 from src.preprocessing.audio_loader import load_audio, resample, to_mono
@@ -136,24 +136,31 @@ class EchoFlowPipeline:
         cids = sorted(cents, key=lambda k: min(s for s, _, l in turns if l == k))     # order of first appearance
         registry = CustomRegistry(self.registry_dir) if use_custom_registry else None   # re-read: new enrollments apply now
         routes = route_clusters(router, np.stack([cents[k] for k in cids]), registry, custom_threshold)
-        names, margin, source, custom_sim, unk_n = {}, {}, {}, {}, 0
+        names, unk_n = {}, 0
         for k, r in zip(cids, routes):
             if r["label"] is None:
                 unk_n += 1
                 names[k] = f"{UNKNOWN}-{unk_n}"
             else:
                 names[k] = r["label"]
-            margin[k], source[k], custom_sim[k] = r["margin"], r["source"], r["custom_similarity"]
+        # registered voices are also checked per turn: score = max(cos(turn emb), cos(cluster centroid))
+        pos = {k: i for i, k in enumerate(cids)}
+        troutes = route_turns(routes, turn_embeddings(E.emb, E.windows, labels, turns), [pos[l] for _, _, l in turns],
+                              registry, custom_threshold)
         custom_names = {s["name"] for s in registry.list()} if registry else set()
         lat["routing"] = time.perf_counter() - t
 
-        merged = []                                  # merge same-speaker turns; duration-weighted margin
-        for s, e, l in sorted(turns):
-            spk, wm = names[l], margin[l] * (e - s)
+        merged = []                     # merge same-speaker turns; duration-weighted margin, best custom cosine kept
+        for (s, e, l), tr in sorted(zip(turns, troutes), key=lambda z: z[0]):
+            spk = tr["label"] if tr["source"] == "custom" else names[l]
+            wm, sim, on = tr["margin"] * (e - s), tr["custom_similarity"], tr["custom_match_on"]
             if merged and merged[-1][2] == spk and s - merged[-1][1] <= 0.5:
-                merged[-1][1] = max(merged[-1][1], e); merged[-1][3] += wm; merged[-1][4] += e - s
+                m = merged[-1]
+                m[1] = max(m[1], e); m[3] += wm; m[4] += e - s
+                if not np.isnan(sim) and (np.isnan(m[5]) or sim > m[5]):
+                    m[5], m[6] = sim, on
             else:
-                merged.append([s, e, spk, wm, e - s])
+                merged.append([s, e, spk, wm, e - s, sim, on])
 
         t = time.perf_counter(); step(f"Gnani Prisma speech recognition ({lang_code})", 0.45)
         recs = transcribe_turns(wav, [(s, e, spk) for s, e, spk, *_ in merged], self.client, lang_code, cache=self.asr_cache)
@@ -164,10 +171,10 @@ class EchoFlowPipeline:
             rec["duration_sec"] = round(rec["end_sec"] - rec["start_sec"], 2)
             rec["confidence_margin"] = round(m[3] / max(m[4], 1e-9), 4)
             rec["is_enrolled"] = not rec["speaker_id"].startswith(UNKNOWN)
-            spans = [k for k in cids if names[k] == rec["speaker_id"]]
             rec["match_source"] = "custom" if rec["speaker_id"] in custom_names else ("rejected" if not rec["is_enrolled"] else router_key)
-            sims = [custom_sim[k] for k in spans if not np.isnan(custom_sim[k])]
-            rec["custom_similarity"] = round(max(sims), 4) if sims else None
+            rec["custom_similarity"] = None if np.isnan(m[5]) else round(float(m[5]), 4)   # exact cosine to closest
+            rec["custom_match_on"] = m[6]                                                     # registered voice
+            rec["custom_threshold"] = custom_threshold if registry else None
             src = code_of(rec.get("detected_language")) or src_hint
             rec["source_language"] = name_of(src) if src else None
             out = self.translator.translate(rec["transcript"], tgt, src) if rec["transcript"] else {"text": "", "backend": None, "error": None}

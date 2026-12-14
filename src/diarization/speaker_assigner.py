@@ -17,6 +17,7 @@ import joblib
 import numpy as np
 
 from src.data.hf_utils import PROJECT_ROOT
+from src.diarization.custom_registry import DEFAULT_THRESHOLD
 from src.features.standardization import ZScoreScaler
 
 FEAT = PROJECT_ROOT / "data/processed/features"
@@ -203,19 +204,48 @@ def build_kannada_routers() -> dict[str, Router]:
     }
 
 
-def route_clusters(router: Router, E: np.ndarray, registry=None, custom_threshold: float = 0.68) -> list[dict]:
+def _custom_best(registry, E: np.ndarray) -> list[tuple[str | None, float]]:
+    E = np.atleast_2d(E)
+    return registry.best_matches(E) if registry is not None and len(registry) else [(None, float("nan"))] * len(E)
+
+
+def route_clusters(router: Router, E: np.ndarray, registry=None, custom_threshold: float = DEFAULT_THRESHOLD) -> list[dict]:
     """Label each cluster centroid: registered custom speaker first (cosine ≥ custom_threshold),
     otherwise the active SVM / quantum / cosine router (score ≥ τ), otherwise Unknown.
-    Returns per row {label (name | enrolled label | None), source, score, margin}."""
+    Returns per row {label (name | enrolled label | None), source, score, margin, custom_name, custom_similarity};
+    custom_name / custom_similarity are the closest registered voice and its cosine even when below threshold."""
     E = np.atleast_2d(E)
-    custom = registry.match_many(E, custom_threshold) if registry is not None and len(registry) else [(None, float("nan"))] * len(E)
+    custom = _custom_best(registry, E)
     idx, scores = router.scores(E)
     out = []
     for (cname, csim), i, s in zip(custom, idx, scores):
-        if cname is not None:
-            out.append({"label": cname, "source": "custom", "score": csim, "margin": csim - custom_threshold, "custom_similarity": csim})
+        base = {"custom_name": cname, "custom_similarity": csim}
+        if cname is not None and csim >= custom_threshold:
+            out.append({"label": cname, "source": "custom", "score": csim, "margin": csim - custom_threshold, **base})
         elif s >= router.tau:
-            out.append({"label": router.labels[int(i)], "source": router.name, "score": float(s), "margin": float(s - router.tau), "custom_similarity": csim})
+            out.append({"label": router.labels[int(i)], "source": router.name, "score": float(s), "margin": float(s - router.tau), **base})
         else:
-            out.append({"label": None, "source": router.name, "score": float(s), "margin": float(s - router.tau), "custom_similarity": csim})
+            out.append({"label": None, "source": router.name, "score": float(s), "margin": float(s - router.tau), **base})
+    return out
+
+
+def route_turns(cluster_routes: list[dict], turn_emb: np.ndarray, turn_cluster: list[int], registry=None,
+                custom_threshold: float = DEFAULT_THRESHOLD) -> list[dict]:
+    """Per diarized turn: custom-speaker score = max(cos(turn embedding, μ_r), cos(cluster centroid, μ_r)).
+    If that max ≥ custom_threshold the turn is named after the registered speaker, even when its cluster as a whole
+    was not; otherwise the turn keeps its cluster's label (router label or None → Unknown-n).
+    turn_cluster[t] indexes cluster_routes. Returns per turn the cluster route fields, overridden when matched, plus
+    custom_similarity (the max), custom_turn_similarity, custom_centroid_similarity and custom_match_on."""
+    turn_best = _custom_best(registry, turn_emb) if len(turn_cluster) else []
+    out = []
+    for (tname, tsim), c in zip(turn_best, turn_cluster):
+        r = cluster_routes[c]
+        cname, csim = r["custom_name"], r["custom_similarity"]
+        cands = [(s, n, on) for s, n, on in ((tsim, tname, "turn"), (csim, cname, "centroid")) if n is not None and not np.isnan(s)]
+        best_s, best_n, on = max(cands) if cands else (float("nan"), None, None)
+        rec = {**r, "custom_similarity": best_s, "custom_turn_similarity": tsim, "custom_centroid_similarity": csim,
+               "custom_match_on": on, "custom_name": best_n}
+        if best_n is not None and best_s >= custom_threshold:     # max ≥ centroid score, so a cluster-level custom
+            rec.update(label=best_n, source="custom", score=best_s, margin=best_s - custom_threshold)   # match always holds
+        out.append(rec)
     return out

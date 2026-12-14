@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.diarization.custom_registry import DEFAULT_THRESHOLD, CustomRegistry, RegistrationError  # noqa: E402
+from src.diarization.custom_registry import DEFAULT_THRESHOLD, THRESHOLD_RANGE, CustomRegistry, RegistrationError  # noqa: E402
 from src.diarization.speaker_assigner import MODEL_SETS, ArtifactError, available_model_sets  # noqa: E402
 from src.pipeline.artifacts import install_artifacts  # noqa: E402
 from src.pipeline.echoflow_pipeline import CLASSIFIERS, SOURCE_LANGUAGES, TARGET_LANGUAGES, EchoFlowPipeline  # noqa: E402
@@ -105,6 +105,10 @@ with st.sidebar:
     default_tgt = "Kannada" if audio_path is not None and audio_path.stem.endswith("_to_kn") else "English"
     target = st.selectbox("Target output voice language", TARGET_LANGUAGES, index=TARGET_LANGUAGES.index(default_tgt))
     voice = st.toggle("Synthesize translated voice", value=True)
+    custom_th = st.slider("Custom Speaker Match Threshold", THRESHOLD_RANGE[0], THRESHOLD_RANGE[1], DEFAULT_THRESHOLD, 0.01,
+                          key="custom_threshold",
+                          help="A turn is given a registered speaker's name when max(cosine of the turn embedding, "
+                               "cosine of its cluster centroid) reaches this value. The exact score is shown on each turn.")
     run = st.button("▶ Run EchoFlow-Q", type="primary", width="stretch", disabled=audio_path is None)
 
     with st.expander("🎙️ Register Speaker by Name"):
@@ -123,8 +127,7 @@ with st.sidebar:
                 st.toast(f"✅ Registered {r['name']} · {r['speech_sec']:.0f}s of speech · {r['n_chunks']} chunks", icon="🎙️")
             except RegistrationError as e:
                 st.error(str(e))
-        custom_th = st.slider("Name-match threshold (cosine)", 0.50, 0.90, DEFAULT_THRESHOLD, 0.01,
-                              help="A diarized speaker is given a registered name when its voiceprint similarity reaches this value")
+        st.caption(f"Match threshold: {custom_th:.2f} (set with *Custom Speaker Match Threshold* above)")
         if len(registry):
             st.caption(f"Registered voices ({len(registry)}) — recognised in every run, no retraining")
             for s in registry.list():
@@ -250,10 +253,17 @@ with tab_run:
                 tr_txt = html.escape(r.translation) if isinstance(r.get("translation"), str) and r.translation else "—"
                 lang = r.get("source_language") if isinstance(r.get("source_language"), str) else "?"
                 voice_txt = f" · 🔊 {html.escape(str(r.get('tts_voice')))}" if isinstance(r.get("tts_voice"), str) else ""
+                csim = r.get("custom_similarity")
+                cs_txt = ""
+                if csim is not None and not pd.isna(csim):
+                    thr = res.get("custom_threshold") or custom_th
+                    hit = "✅" if csim >= thr else "✗"
+                    on = r.get("custom_match_on") if isinstance(r.get("custom_match_on"), str) else ""
+                    cs_txt = f" · 🎙️ custom cos <b>{csim:.3f}</b> {hit} ({on}, thr {thr:.2f})"
                 left, right = st.columns([3, 2], vertical_alignment="center")
                 left.markdown(f"""<div class="efq-turn" style="border-color:{col}">
                     <div class="meta"><b>{html.escape(r.speaker_id)}</b> · {r.start_sec:.1f}–{r.end_sec:.1f} s · {html.escape(lang)}
-                    · margin {r.confidence_margin:+.3f}{voice_txt}</div>
+                    · margin {r.confidence_margin:+.3f}{cs_txt}{voice_txt}</div>
                     <div class="src">{src_txt}</div><div class="tr">{tr_txt}</div></div>""", unsafe_allow_html=True)
                 tp = r.get("tts_audio_path")
                 if isinstance(tp, str) and (ROOT / tp).exists():
@@ -265,7 +275,7 @@ with tab_run:
             e1.download_button("⬇ JSON", json.dumps(res, ensure_ascii=False, indent=2, default=str), f"{stem}_echoflowq.json",
                                "application/json", width="stretch")
             cols_out = ["segment_id", "start_sec", "end_sec", "duration_sec", "speaker_id", "confidence_margin",
-                        "detected_language", "transcript", "translation", "tts_voice", "output_start_sec", "output_end_sec", "tts_audio_path"]
+                        "match_source", "custom_similarity", "custom_match_on", "detected_language", "transcript", "translation", "tts_voice", "output_start_sec", "output_end_sec", "tts_audio_path"]
             buf = io.StringIO(); seg[[c for c in cols_out if c in seg]].to_csv(buf, index=False)
             e2.download_button("⬇ CSV", buf.getvalue().encode("utf-8-sig"), f"{stem}_echoflowq.csv", "text/csv", width="stretch")
 

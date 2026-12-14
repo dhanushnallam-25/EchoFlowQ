@@ -1,0 +1,82 @@
+[
+  {
+    "id": "f80bc7ff87cb",
+    "name": "Dhanush",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 17,
+    "speech_sec": 52.36,
+    "chunk_consistency": 0.8241,
+    "enrolled_utc": "2026-11-30T15:35:20Z"
+  },
+  {
+    "id": "aec5276ee1fd",
+    "name": "Karthikeya",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 18,
+    "speech_sec": 54.58,
+    "chunk_consistency": 0.8396,
+    "enrolled_utc": "2026-11-30T15:36:30Z"
+  },
+  {
+    "id": "eba1b4843731",
+    "name": "Manikanta",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 20,
+    "speech_sec": 59.15,
+    "chunk_consistency": 0.8391,
+    "enrolled_utc": "2026-11-30T15:37:37Z"
+  },
+  {
+    "id": "c1485055af25",
+    "name": "Rajesh",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 17,
+    "speech_sec": 50.61,
+    "chunk_consistency": 0.8457,
+    "enrolled_utc": "2026-11-30T15:38:36Z"
+  },
+  {
+    "id": "b813802a6227",
+    "name": "Ruthwik",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 19,
+    "speech_sec": 57.93,
+    "chunk_consistency": 0.8581,
+    "enrolled_utc": "2026-11-30T15:39:42Z"
+  },
+  {
+    "id": "c7dc54f27f8d",
+    "name": "Sakthi",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 17,
+    "speech_sec": 51.99,
+    "chunk_consistency": 0.8486,
+    "enrolled_utc": "2026-11-30T15:40:41Z"
+  },
+  {
+    "id": "6135a0a0807c",
+    "name": "Sathwik",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 18,
+    "speech_sec": 53.36,
+    "chunk_consistency": 0.8319,
+    "enrolled_utc": "2026-11-30T15:41:43Z"
+  },
+  {
+    "id": "1fcef1e709b0",
+    "name": "Uday",
+    "gender": "Male",
+    "n_samples": 1,
+    "n_chunks": 18,
+    "speech_sec": 53.4,
+    "chunk_consistency": 0.853,
+    "enrolled_utc": "2026-11-30T15:42:48Z"
+  }
+]

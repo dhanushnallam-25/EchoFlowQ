@@ -1,0 +1,1335 @@
+%% ============================================================================
+%% EchoFlow-Q -- 22MAT220 Mathematics for Computing-III, End-Semester Project
+%% IEEE conference format (IEEEtran). Compile with pdfLaTeX + BibTeX (Overleaf default).
+%% Revised version: content reduced to <= 15 pages, algorithms and abbreviation list
+%% removed, every figure and table carries a title and a short description.
+%% ============================================================================
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*,itemsep=1pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=*,itemsep=1pt,topsep=2pt}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\vect}[1]{\mathbf{#1}}
+%% Short description printed directly under a figure or table, inside the float,
+%% as a normal justified paragraph (no manual tabs or line breaks).
+\newcommand{\desc}[1]{\par\vspace{2pt}{\footnotesize\leftskip=0pt\rightskip=0pt%
+  \parfillskip=0pt plus 1fil\parindent=0pt\textbf{Description:} #1\par}}
+\newcommand{\infer}[1]{\par\vspace{3pt}{\footnotesize\leftskip=0pt\rightskip=0pt%
+  \parfillskip=0pt plus 1fil\parindent=0pt\textbf{Inference:} #1\par}}
+%% Captions read "Figure 1" and "Table 1" (Arabic numbering for tables).
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\thetable}{\arabic{table}}
+
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\KTA}{KTA}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+\renewcommand\IEEEkeywordsname{Keywords}
+\begin{document}
+
+\title{EchoFlow-Q A Hybrid Quantum-Classical Kernel Framework for Open-Set Multilingual
+Speaker Diarization and Bidirectional Speech-to-Speech Translation in Nocturnal
+Alzheimer's Care}
+
+\author{\small
+\begin{tabular}{@{}c@{\hspace{0.35cm}}c@{\hspace{0.35cm}}c@{}}
+
+\begin{tabular}{@{}c@{}}
+\textbf{Venkata Satya Dhanush Nallam}\\[-1pt]
+\textit{Department of Mathematics}\\[-1pt]
+\textit{Amrita School of Computing}\\[-1pt]
+\textit{Amrita Vishwa Vidyapeetham}\\[-1pt]
+Bengaluru 560035, India\\[-1pt]
+bl.sc.u4aie25261@bl.students.amrita.edu
+\end{tabular}
+&
+\begin{tabular}{@{}c@{}}
+\textbf{Challa Gnana Deepika}\\[-1pt]
+\textit{Department of Mathematics}\\[-1pt]
+\textit{Amrita School of Computing}\\[-1pt]
+\textit{Amrita Vishwa Vidyapeetham}\\[-1pt]
+Bengaluru 560035, India\\[-1pt]
+bl.sc.u4aie25260@bl.students.amrita.edu
+\end{tabular}
+&
+\begin{tabular}{@{}c@{}}
+\textbf{Mamatha T.M.}\\[-1pt]
+\textit{Department of Mathematics}\\[-1pt]
+\textit{Amrita School of Engineering}\\[-1pt]
+\textit{Amrita Vishwa Vidyapeetham}\\[-1pt]
+Bengaluru 560035, India\\[-1pt]
+tm\_mamatha@blr.amrita.edu
+\end{tabular}
+\\[12mm]
+
+\end{tabular}
+}
+
+
+
+\maketitle
+
+%% ============================================================================
+\begin{abstract}
+People with Alzheimer's disease often become confused or distressed at night, when few
+staff are on duty. Carers then need a time-stamped log of who spoke, whether the voice
+belonged to a known person, and what was said, possibly in a language the nurse does not
+speak. EchoFlow-Q builds such a log on an ordinary laptop. Speaker turns are found with
+Voice Activity Detection (VAD), Emphasized Channel Attention, Propagation and Aggregation
+in Time-Delay Neural Network (ECAPA-TDNN) embeddings and Agglomerative Hierarchical
+Clustering (AHC). Each turn is then named by a live speaker registry and an open-set router
+that labels any unenrolled voice \textit{Unknown-$n$}, and is finally transcribed,
+translated and re-voiced in eight languages. The mathematical core of the project compares
+a Support Vector Machine (SVM) with a classical Radial Basis Function (RBF) kernel against
+an SVM with a 6-qubit quantum ZZ fidelity kernel on the same six Principal Component
+Analysis (PCA) features. The quantum kernel scores lower on Kernel-Target Alignment (KTA),
+0.908 against 0.968, and on the open-set Area Under the Receiver Operating Characteristic
+Curve (AUROC), 0.977 against 0.992. The Diarization Error Rate (DER) is 16.7\% on synthetic
+meetings and 38.3\% on real Kannada meetings, and the classical routers accept none of 55
+never-enrolled speaker clusters.
+\end{abstract}
+\begin{IEEEkeywords}
+Speaker diarization, open-set speaker identification, quantum kernel, ECAPA-TDNN, SVM,
+KTA, speech-to-speech translation, Indic languages, Alzheimer's care.
+\end{IEEEkeywords}
+
+%% ============================================================================
+\section{Introduction}
+%% ============================================================================
+Real conversations usually involve several people and often more than one language. To make
+such a recording useful, we need to know who spoke and when, whether the voice belongs to
+someone we already know, what was said, and what it means for a listener who speaks a
+different language. In this project we built EchoFlow-Q, a pipeline that answers these four
+questions for recordings in eight Indian and international languages. It runs on a laptop
+Central Processing Unit (CPU) and needs no Graphics Processing Unit (GPU).
+
+Our motivating use case is night-time care of people with Alzheimer's disease, where a
+speaker-labelled and translated log of the night is most useful and staff are fewest. The
+project also has a mathematical side. Speaker embeddings are compact and the number of
+enrolled speakers is moderate, so speaker identification is a good test case for Quantum
+Machine Learning (QML). We compare a classical RBF kernel with a quantum fidelity kernel for
+open-set identification, where a voice that was never enrolled must be rejected instead of
+being given the nearest known name. The approach is modular: diarization finds the turns,
+a router names them, and a speech chain transcribes, translates and re-voices them. Quantum
+circuits are simulated exactly on a classical computer, and all experiments use public
+speech datasets together with recordings we made ourselves.
+
+%% ============================================================================
+\section{Literature Survey}
+%% ============================================================================
+
+\subsection{Deep Speaker Embeddings}
+Older speaker recognition systems modelled each voice with Gaussian mixture models and
+later i-vectors. Neural embeddings replaced them: the x-vector~\cite{snyder2018xvector}
+pools frame-level time-delay network features into one vector per clip, and
+ECAPA-TDNN~\cite{desplanques2020ecapa} adds channel attention, multi-layer aggregation and
+attentive pooling to produce a 192-dimensional vector. We use the public
+SpeechBrain~\cite{ravanelli2021speechbrain} model, trained on
+VoxCeleb~\cite{nagrani2017voxceleb}, without fine-tuning and normalize its output to unit
+length (written ECAPA for short in tables).
+
+\subsection{Open-Set Recognition}
+Most published identification results are closed-set, but in real recordings some speakers
+are not enrolled. Open-set recognition~\cite{scheirer2013openset} adds a reject option,
+usually a threshold on the classifier score. We therefore report the Correct
+Classification Rate (CCR), True Rejection Rate (TRR), False Acceptance Rate (FAR) and AUROC,
+and not only accuracy.
+
+\subsection{Speaker Diarization}
+Diarization answers ``who spoke when'' without knowing the speakers in
+advance~\cite{park2022diarizationreview}. The usual modular pipeline is VAD, short-window
+embeddings and clustering, while pyannote.audio~\cite{bredin2020pyannote} adds learned
+segmentation and overlap detection. The DIHARD challenges~\cite{ryant2021dihard3} showed that
+overlapped speech and over-clustering cause most errors on real recordings, which matches
+our results. We keep the modular design so that a speaker router can act on cluster
+centroids, using Silero VAD~\cite{silero2021vad} and pyannote.metrics~\cite{bredin2017metrics}
+for scoring.
+
+\subsection{Quantum Kernelization}
+A quantum kernel encodes each input $\vect{x}$ into a quantum state
+$|\phi(\vect{x})\rangle$ and uses the squared overlap of two states as their similarity; a
+classical SVM is then trained on these values~\cite{havlicek2019supervised,schuld2019featurehilbert}.
+We use the ZZ feature map of Havl{\'\i}{\v{c}}ek \textit{et al.}~\cite{havlicek2019supervised}.
+Such kernels concentrate exponentially as the number of qubits
+grows~\cite{thanasilp2024concentration}, and scaling the input angles by a bandwidth reduces
+this effect~\cite{shaydulin2022bandwidth}. Huang \textit{et al.}~\cite{huang2021powerofdata}
+also showed that classical models with enough data often perform equally well, so a tuned
+classical baseline is essential.
+
+\subsection{Multilingual Speech Datasets and Services}
+IndicVoices~\cite{javed2024indicvoices} provides natural speech with speaker identities in
+22 Indian languages, Indic DiarBench~\cite{sarvam_diarbench} provides real multi-speaker
+Kannada meetings with overlap, and LibriSpeech~\cite{panayotov2015librispeech} provides
+English speech. For Automatic Speech Recognition (ASR) we use Gnani's Prisma
+service~\cite{gnani_docs}, which supports all our languages and detects the language
+automatically. IndicTrans2~\cite{gala2023indictrans2} is an open translation model covering
+the same languages. Earlier audio monitoring for older adults mostly detected sound events or
+distress calls for a single occupant~\cite{vacher2011audiosensing}, and did not separate
+several speakers.
+
+\subsection{Research Gap}
+Existing care-monitoring systems work with sound events or a single speaker, and most
+speaker recognition work is closed-set and monolingual. Quantum kernel studies mostly use
+synthetic or small tabular data. We did not find a system that combines multi-speaker
+diarization, open-set identification with a live registry, a fair classical-versus-quantum
+kernel comparison and speech-to-speech translation across Indic languages.
+
+%% ============================================================================
+\section{Motivation}
+%% ============================================================================
+Dementia affects more than 55 million people worldwide, and Alzheimer's disease accounts for
+most cases~\cite{who2021dementia}. Many patients become agitated and confused in the evening
+and at night (\emph{sundowning})~\cite{khachiyants2011sundown}, which is exactly when homes
+and wards have the fewest staff. A plain eight-hour recording does not help, because nobody
+can listen to it at the morning handover, and without knowing who was speaking it cannot
+show whether the patient was distressed, whether a nurse responded, or whether an unknown
+person was present.
+
+This is why the project needs both diarization and open-set identification. Diarization
+splits the audio into time-stamped speaker turns, and a registry lets staff enroll the
+patient, family carers and nurses by name from a few seconds of speech. Any voice that
+matches nobody is labelled \textit{Unknown-$n$} instead of being given the closest known
+name, so a stranger in the room is not mistaken for a carer.
+
+Bilingual patients with dementia often fall back to their first
+language~\cite{mcmurtray2009language}. In India a patient may speak Kannada, Tamil or Telugu
+during a confused episode while the nurse on duty speaks English or Hindi, so each turn is
+also transcribed, translated and spoken again by Text-to-Speech (TTS) in the listener's
+language.
+
+%% ============================================================================
+\section{Objectives}
+%% ============================================================================
+\begin{itemize}
+\item Build a speaker-attributed, multilingual voice-to-voice pipeline that runs on a laptop
+CPU.
+\item Compare a 6-qubit ZZ fidelity-kernel SVM with a tuned RBF-SVM and a cosine baseline
+under a leak-free protocol.
+\item Explain any quantum shortfall using KTA, kernel concentration and an
+entanglement-free control.
+\item Test both kernels with few enrollment clips, added noise, short clips and several
+languages.
+\item Allow a new speaker to be enrolled by name at run time without retraining.
+\end{itemize}
+
+\noindent\textbf{Questions to Be Discussed in the Project}
+\begin{enumerate}
+\item Does the quantum ZZ-kernel SVM identify speakers better than the classical RBF-SVM,
+especially when unknown voices must be rejected?
+\item If not, which property of the quantum kernel explains the difference?
+\item How do both kernels behave with noise and short utterances?
+\item How well does the complete pipeline work on synthetic and real Indic recordings, and
+can a new speaker be added without retraining?
+\end{enumerate}
+
+%% ============================================================================
+\section{Problem Statement}
+%% ============================================================================
+The input is a multi-speaker recording $x(t)$, for example overnight audio from a patient's
+room, in any mix of eight languages (Kannada, Hindi, Tamil, Telugu, Malayalam, Bengali,
+Punjabi and English). The output is (i)~the speaker turns, (ii)~the enrolled person speaking
+in each turn or \textit{Unknown-$n$}, (iii)~a transcript, (iv)~a translation into the
+listener's language and (v)~a translated audio track in which the turns keep their order and
+each speaker has a distinct voice. The system must run on a laptop CPU, test data must never
+reach training, and new speakers must be enrollable without retraining.
+
+%% ============================================================================
+\section{Formulation}
+%% ============================================================================
+This section gives the linear algebra, optimization and quantum computing used in the
+system. As in other applied numerical
+studies~\cite{mamatha2024ellipsoid,reddy2026radiator,ram_elevator}, every identity below was
+also checked numerically on the project data.
+
+\subsection{Embedding Geometry}
+ECAPA-TDNN maps a clip $x$ to $f(x)\in\R^{192}$, which we normalize to unit length. On the
+unit sphere, Euclidean distance and cosine similarity carry the same information:
+\begin{equation}
+\boxed{\vect{e}=\frac{f(x)}{\lVert f(x)\rVert_2},\qquad
+\lVert\vect{e}_i-\vect{e}_j\rVert_2^2=2-2\cos\theta_{ij},}
+\label{eq:sphere}
+\end{equation}
+where $x$ is an audio clip, $f(\cdot)$ is the frozen ECAPA-TDNN encoder, $\vect{e}$ is the
+unit-length (normalized) embedding of the clip, $\lVert\cdot\rVert_2$ is the ordinary
+Euclidean length, $\vect{e}_i$ and $\vect{e}_j$ are the embeddings of two clips $i$ and $j$,
+and $\theta_{ij}$ is the angle between them, so $\cos\theta_{ij}=\vect{e}_i^\top\vect{e}_j$.
+This is why EchoFlow-Q can compare voices with a simple cosine score. On the Kannada-10 training data the mean cosine is 0.784 for same-speaker pairs
+and 0.249 for different-speaker pairs.
+
+\subsection{Covariance and PCA}
+Let $\vect{X}\in\R^{n\times d}$ hold the training embeddings ($n=184$, $d=192$). Each column
+is z-scored with training statistics only, and with the centered matrix $\vect{X}_c$ the
+sample covariance is
+\begin{equation}
+\boxed{\vect{C}=\frac{1}{n-1}\vect{X}_c^\top\vect{X}_c,\qquad
+\tr(\vect{C})=\sum_{i=1}^{d}\lambda_i=\frac{dn}{n-1}=193.05,}
+\label{eq:cov}
+\end{equation}
+where $\vect{C}$ is the $d\times d$ covariance matrix, $\vect{X}_c$ is the training matrix
+after subtracting the column means, $\vect{X}_c^\top$ is its transpose, $n$ is the number of
+training clips, $d$ is the number of embedding dimensions, $\tr(\cdot)$ is the trace (sum of
+diagonal entries) and $\lambda_1\ge\dots\ge\lambda_d$ are the eigenvalues of $\vect{C}$. The
+covariance tells us how the 192 dimensions vary together, which PCA needs. $\vect{C}$ is
+symmetric and Positive Semi-Definite (PSD), and since the rows of $\vect{X}_c$ sum to zero,
+$\rank(\vect{C})\le n-1=183$. Table~\ref{tab:cov} lists the verified values and compares
+ECAPA with a 120-D Mel-Frequency Cepstral Coefficient (MFCC) baseline, and
+Figure~\ref{fig:covheat} shows the correlation structure.
+
+\begin{table}[!htb]
+\centering
+\caption{Verified Covariance Quantities (Z-Scored ECAPA, Kannada-10 Train)}
+\label{tab:cov}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Quantity & Value & Identity verified \\
+\midrule
+$\tr(\vect{C})$ & 193.05 & $=\sum_i\lambda_i=dn/(n-1)$ \\
+$\lVert\vect{C}\rVert_F$ & 49.19 & $=(\sum_i\lambda_i^2)^{1/2}$ \\
+$\lVert\vect{C}\rVert_2$ & 27.62 & $=\lambda_{\max}$ \\
+$\rank(\vect{C})$ & 183 of 192 & $\le n-1$ \\
+Condition no.\ (non-zero $\lambda$) & $1.7\times10^{5}$ & -- \\
+Mean off-diagonal $|r|$ & 0.200 / 0.193 & ECAPA / MFCC \\
+Pairs with $|r|>0.5$ & 3.4\% / 10.4\% & ECAPA / MFCC \\
+\bottomrule
+\end{tabular}
+\infer{All identities hold numerically. Compared with the MFCC baseline, ECAPA has far fewer
+strongly correlated dimension pairs, so its information is less duplicated.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{ecapa_covariance_heatmap}
+\caption{Correlation Heatmaps of the Standardized ECAPA-TDNN Dimensions}
+\label{fig:covheat}
+\desc{Panel (a) is a colour-only heatmap of the Pearson correlation between all 192
+dimensions of the training set, with no numbers in the cells. Panel (b) averages the
+absolute correlation over $24\times24$ blocks of dimensions and prints that mean value
+inside every cell; all values lie between about 0.19 and 0.21 (overall mean 0.200), so
+correlation is low and evenly spread.}
+\end{figure*}
+
+Since $\vect{C}$ is real and symmetric, it has an orthonormal eigenbasis
+$\vect{C}\vect{v}_i=\lambda_i\vect{v}_i$. Maximizing the variance
+$\vect{w}^\top\vect{C}\vect{w}$ over unit vectors gives $\vect{C}\vect{w}=\lambda\vect{w}$,
+so the best directions are the leading eigenvectors~\cite{jolliffe2002pca}:
+\begin{equation}
+\boxed{\vect{Z}=\vect{X}_c\vect{W}_k,\qquad \vect{W}_k=[\vect{v}_1,\dots,\vect{v}_k],}
+\label{eq:pca}
+\end{equation}
+where $\vect{v}_1,\dots,\vect{v}_k$ are the eigenvectors of $\vect{C}$ for the $k$ largest
+eigenvalues, $\vect{W}_k$ is the $d\times k$ matrix formed from them, $k$ is the number of
+kept components (also the qubit count of the quantum model) and $\vect{Z}$ is the
+$n\times k$ matrix of reduced features that are fed to the PCA-based models. The kept variance is 24.6\%, 42.8\%, 56.7\%, 66.4\%, 76.3\%, 85.5\% and 94.4\% for
+$k=2,4,6,8,16,32,64$ (Figure~\ref{fig:pca}); Figure~\ref{fig:pca2d} shows the speakers on the
+first two components, and our \texttt{numpy.linalg.eigh}
+implementation matches scikit-learn exactly.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{pca_explained_variance}
+\caption{Cumulative Explained Variance of Standardized ECAPA-TDNN Embeddings}
+\label{fig:pca}
+\desc{The curve shows how much training variance (Kannada-10) is kept as more principal
+components are added. It rises slowly, and the six components used by the quantum model
+keep only 56.7\%, so more than 40\% of the variance is discarded.}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{pca_2d_speakers}
+\caption{PCA of Standardized ECAPA-TDNN Embeddings (First Two Components, per Speaker)}
+\label{fig:pca2d}
+\desc{Each panel highlights one speaker's training embeddings projected on the first two
+principal components, with all other speakers in grey. Every speaker forms a compact group,
+but with only 24.6\% of the variance some groups overlap (spk\_02, spk\_04, spk\_06 and
+spk\_01, spk\_07, spk\_09), which is why more components are needed.}
+\end{figure*}
+
+\subsection{SVD and Low-Rank Approximation}
+The thin Singular Value Decomposition (SVD) of the centered matrix links directly to PCA,
+and the Eckart--Young theorem~\cite{eckart1936approximation} gives the best rank-$k$
+approximation:
+\begin{equation}
+\boxed{\begin{gathered}
+\vect{X}_c=\vect{U}\bm{\Sigma}\vect{V}^\top,\qquad \lambda_i=\frac{\sigma_i^2}{n-1},\\
+\min_{\rank(\vect{B})\le k}\lVert\vect{X}_c-\vect{B}\rVert_F=\Big(\sum_{i>k}\sigma_i^2\Big)^{1/2},
+\end{gathered}}
+\label{eq:svd}
+\end{equation}
+where $\vect{U}$ and $\vect{V}$ are matrices with orthonormal columns (left and right
+singular vectors), $\bm{\Sigma}$ is the diagonal matrix of singular values
+$\sigma_1\ge\sigma_2\ge\dots>0$, $\lambda_i$ is the matching covariance eigenvalue,
+$\vect{B}$ is any $n\times d$ matrix of rank at most $k$, and $\lVert\cdot\rVert_F$ is the
+Frobenius norm (square root of the sum of squared entries). The second line tells us how
+much information is lost when only $k$ components are kept. The relative reconstruction error is 86.8\% at $k=2$, 65.8\% at $k=6$ and 23.6\% at $k=64$
+(Figure~\ref{fig:svd}). All 20 numerical checks of the covariance, PCA and SVD steps pass.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{svd_spectrum}
+\caption{Singular Value Spectrum and Low-Rank Reconstruction Error}
+\label{fig:svd}
+\desc{Panel (a) shows the singular values of the centered training matrix on a log scale,
+falling smoothly from 71.09 to 0.174 (numerical rank 183). Panel (b) shows cumulative
+energy with the Eckart--Young error marked at $k=2,6,16,64$; there is no sharp drop, so
+using only a few qubits always loses information.}
+\end{figure*}
+
+\subsection{Soft-Margin SVM and KKT Conditions}
+Both model families are soft-margin SVMs~\cite{cortes1995svm} that differ only in the kernel
+$K(\vect{x},\vect{x}')$. The dual problem and the Karush--Kuhn--Tucker (KKT) conditions used
+to verify each solution are
+\begin{equation}
+\boxed{\begin{gathered}
+\max_{\bm{\alpha}}\sum_i\alpha_i-\tfrac12\sum_{i,j}\alpha_i\alpha_jy_iy_jK(\vect{x}_i,\vect{x}_j),\\
+0\le\alpha_i\le C,\quad\textstyle\sum_i\alpha_iy_i=0,\\
+\alpha_i=0\Rightarrow y_if(\vect{x}_i)\ge1,\;\;
+0<\alpha_i<C\Rightarrow y_if(\vect{x}_i)=1,\\
+\alpha_i=C\Rightarrow y_if(\vect{x}_i)\le1,
+\end{gathered}}
+\label{eq:dual}
+\end{equation}
+where $\vect{x}_i$ is the feature vector of training clip $i$, $y_i\in\{-1,+1\}$ is its
+label in a two-speaker problem, $\alpha_i$ is the dual weight of that clip, $C$ is the SVM
+regularization constant (not the covariance matrix $\vect{C}$), $K(\cdot,\cdot)$ is the kernel
+(classical or quantum), $b$ is the bias and
+$f(\vect{x})=\sum_i\alpha_iy_iK(\vect{x}_i,\vect{x})+b$ is the decision value for a new input
+$\vect{x}$. The last two lines are the KKT conditions: they state where each training clip
+must lie relative to the margin for its value of $\alpha_i$, and we check them to confirm
+that every trained SVM is a correct solution. Only kernel values appear, so the classical and
+quantum models can be compared by swapping $K$ alone, and a PSD kernel matrix keeps the
+problem concave. We solve it with
+libsvm~\cite{chang2011libsvm} and handle many speakers with one classifier per pair.
+
+\subsection{Classical and Quantum Kernels}
+The classical kernel is
+\begin{equation}
+\boxed{K_{\text{RBF}}(\vect{x},\vect{x}')=\exp(-\gamma\lVert\vect{x}-\vect{x}'\rVert_2^2),}
+\label{eq:rbf}
+\end{equation}
+where $\vect{x}$ and $\vect{x}'$ are two feature vectors and $\gamma>0$ is the kernel width;
+two clips get a value near 1 when they are close and near 0 when they are far apart. The
+quantum model uses $k\in\{2,4,6,8\}$ PCA features,
+one qubit per feature. Each feature $z_j$ becomes a rotation angle
+$x_j=\alpha\pi\tanh(z_j/\sigma_j)$, where $\sigma_j$ is its training standard deviation and
+$\alpha$ is a bandwidth chosen on validation data. The ZZ feature
+map~\cite{havlicek2019supervised}, applied twice with all qubit pairs coupled, is
+\begin{equation}
+\boxed{\begin{aligned}
+|\phi(\vect{x})\rangle&=\big(U_\Phi(\vect{x})H^{\otimes k}\big)^2|0\rangle^{\otimes k},\\
+U_\Phi(\vect{x})&=\exp\Big(i\sum_{j}x_jZ_j+i\sum_{j<l}(\pi-x_j)(\pi-x_l)Z_jZ_l\Big),
+\end{aligned}}
+\label{eq:zz}
+\end{equation}
+where $|0\rangle^{\otimes k}$ is the starting state with all $k$ qubits set to 0,
+$H^{\otimes k}$ applies the Hadamard gate $H$ to every qubit, $U_\Phi(\vect{x})$ is a
+data-dependent phase operation, $i$ is the imaginary unit, $Z_j$ is the Pauli-$Z$ operator
+on qubit $j$, $x_j$ is the angle of feature $j$, the second sum runs over all qubit pairs
+$j<l$, and the square means the two layers are applied twice. The result
+$|\phi(\vect{x})\rangle$ is the quantum state that represents one clip. Each pair term
+is built from Controlled-NOT (CX) and phase gates (Figure~\ref{fig:circuit}). As a control,
+the Z map drops the pair terms, so its qubits are never entangled (Table~\ref{tab:circ}).
+
+\begin{table}[!htb]
+\centering
+\caption{Compiled Circuit Size (Depth / CX Count)}
+\label{tab:circ}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Map & $k=2$ & $k=4$ & $k=6$ & $k=8$ \\
+\midrule
+ZZ (2 reps, full entanglement) & 10 / 4 & 31 / 24 & 49 / 60 & 67 / 112 \\
+Z (no entanglement) & 4 / 0 & 4 / 0 & 4 / 0 & 4 / 0 \\
+\bottomrule
+\end{tabular}
+\infer{The ZZ circuit grows quickly because every pair of qubits is entangled, while the Z map
+stays at depth 4, so comparing the two shows whether the extra gates add any accuracy.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{quantum_feature_map_circuit}
+\caption{Second-Order ZZ Feature Map on 6 Qubits}
+\label{fig:circuit}
+\desc{The circuit uses two repetitions and full entanglement, compiled to Hadamard, phase
+and CX gates (depth 49, 60 CX gates) and folded into three rows. Most of the depth comes from
+the CX--phase--CX blocks that encode pairs of features.}
+\end{figure*}
+
+The quantum kernel is the fidelity of two feature states. Simulating one statevector per
+input gives the matrix $\bm{\Psi}$, and a whole Gram block is a single matrix product:
+\begin{equation}
+\boxed{K_Q(\vect{x},\vect{x}')=|\langle\phi(\vect{x})|\phi(\vect{x}')\rangle|^2,\qquad
+\vect{K}_{AB}=\big|\bm{\Psi}_A\bm{\Psi}_B^{\dagger}\big|^{\circ2},}
+\label{eq:fid}
+\end{equation}
+where $K_Q$ is the quantum kernel value of two inputs, $\langle\cdot|\cdot\rangle$ is the
+inner product of two quantum states, $A$ and $B$ are two sets of clips, $\bm{\Psi}_A$ and
+$\bm{\Psi}_B$ hold their simulated statevectors (one row per clip, $2^k$ complex entries),
+$\dagger$ is the conjugate transpose, $|\cdot|^{\circ2}$ squares the magnitude of every entry,
+and $\vect{K}_{AB}$ is the resulting matrix of kernel values (the Gram matrix). This is the
+similarity the quantum SVM uses in place of the RBF kernel. $K_Q$ is an inner product of density matrices, so every Gram matrix is symmetric,
+PSD and has unit diagonal. Our implementation matches Qiskit's
+\texttt{FidelityStatevectorKernel} to within $8.0\times10^{-15}$, and every classical and
+quantum Gram matrix passed a numerical PSD check without any repair.
+
+\subsection{Kernel-Target Alignment and Concentration}
+We measure how well a kernel follows speaker identity with centered
+KTA~\cite{cristianini2001kta}:
+\begin{equation}
+\boxed{\KTA(\vect{K},\vect{y})=\frac{\langle\vect{P}\vect{K}\vect{P},\vect{P}\vect{L}\vect{P}\rangle_F}
+{\lVert\vect{P}\vect{K}\vect{P}\rVert_F\,\lVert\vect{P}\vect{L}\vect{P}\rVert_F},}
+\label{eq:kta}
+\end{equation}
+where $\vect{K}$ is the $N\times N$ training Gram matrix, $N$ is the number of training clips,
+$\vect{y}$ lists their speaker labels, $\vect{L}$ is the ideal ``label kernel'' with
+$L_{ij}=1$ if clips $i$ and $j$ share a speaker and $0$ otherwise,
+$\vect{P}=\vect{I}-\frac1N\vect{1}\vect{1}^\top$ is the centering matrix ($\vect{I}$ is the
+identity matrix and $\vect{1}$ a vector of ones), and $\langle\cdot,\cdot\rangle_F$ is the
+Frobenius inner product (sum of element-wise products). KTA lies between $-1$ and 1, and a
+value closer to 1 means the kernel's similarities follow speaker identity more closely, so we
+use it to compare kernels before any classifier is trained. For two random $k$-qubit states
+$|\psi\rangle$ and $|\varphi\rangle$, the expected ($\mathbb{E}$) fidelity is
+\begin{equation}
+\boxed{\mathbb{E}\big[\,|\langle\psi|\varphi\rangle|^2\,\big]=2^{-k},}
+\label{eq:conc}
+\end{equation}
+which is 0.0156 for $k=6$. If the feature map spreads inputs too widely, off-diagonal Gram
+values collapse toward $2^{-k}$ and all speakers look equally different, so we track the mean
+off-diagonal value and tune $\alpha$ to avoid this~\cite{thanasilp2024concentration}.
+
+\subsection{Open-Set Decision Rule}
+The router predicts a class and accepts it only when its score clears a threshold:
+\begin{equation}
+\boxed{\begin{gathered}
+\hat y=\argmax_{c} g_c(\vect{x}),\quad s=\max_{c} g_c(\vect{x}),\quad
+\text{label}=\begin{cases}\hat y, & s\ge\tau\\ \textit{Unknown}, & s<\tau\end{cases}\\
+\tau^*=\argmax_\tau\tfrac12[\mathrm{CCR}(\tau)+\mathrm{TRR}(\tau)],
+\end{gathered}}
+\label{eq:openset}
+\end{equation}
+where $c$ runs over the enrolled speakers, $g_c(\vect{x})$ is the score of speaker $c$ for
+input $\vect{x}$ (the One-vs-Rest (OvR) SVM decision value, or the cosine to speaker $c$'s
+average embedding), $\hat y$ is the best-scoring speaker, $s$ is its score, $\tau$ is the
+acceptance threshold and $\tau^*$ is the threshold we select on calibration data only. CCR is
+the share of known clips accepted with the correct name, TRR the share of unknown clips
+rejected, and FAR $=1-$TRR. This rule is what lets EchoFlow-Q say \textit{Unknown} instead of
+forcing a known name onto a stranger.
+
+\subsection{Evaluation Metrics}
+Diarization is scored with pyannote.metrics and a 0.25~s collar:
+\begin{equation}
+\boxed{\mathrm{DER}=\frac{T_{\text{miss}}+T_{\text{FA}}+T_{\text{conf}}}{T_{\text{ref}}},}
+\label{eq:der}
+\end{equation}
+where $T_{\text{miss}}$ is the duration of speech the system missed, $T_{\text{FA}}$ the
+duration of non-speech it wrongly marked as speech (false alarm), $T_{\text{conf}}$ the
+duration given to the wrong speaker, and $T_{\text{ref}}$ the total duration of reference
+speech. A lower DER means better ``who spoke when'' output. Transcripts are scored by Word
+Error Rate (WER) and Character Error Rate (CER), the number of substitutions, deletions and
+insertions divided by the reference length in words or characters.
+
+%% ============================================================================
+\section{Methodology}
+%% ============================================================================
+
+\subsection{System Overview}
+Figure~\ref{fig:arch} shows the pipeline. Audio is converted to 16~kHz mono, its Direct
+Current (DC) offset is removed and Silero VAD keeps only speech. Branch~A embeds 1.5~s
+windows with ECAPA-TDNN, clusters them into speaker turns and names each cluster. Branch~B
+transcribes, translates and re-voices each turn, using only the timestamps and labels from
+Branch~A, so a router can be swapped (for example classical for quantum) without touching
+the speech chain.
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw=black!55, rounded corners=2pt, fill=white, align=left,
+              text width=6.3cm, inner sep=4pt, minimum height=1.05cm},
+  tall/.style={box, minimum height=1.45cm},
+  wide/.style={draw=black!55, rounded corners=2pt, fill=white, align=center,
+               text width=9.5cm, inner sep=4pt, minimum height=0.8cm},
+  hl/.style={tall, draw=black, line width=0.9pt, fill=black!12},
+  arr/.style={-{Stealth[length=2.2mm]}, black!60, line width=0.6pt},
+  node distance=3.5mm]
+\node[wide] (in) {\textbf{Recording: overnight room audio or conversation} (WAV / MP3 / M4A / FLAC)};
+\node[wide, below=of in] (pre) {16~kHz mono, DC removal, Silero VAD (threshold 0.5), peak normalization after VAD};
+% Branch A
+\node[box, below=10mm of pre, xshift=-3.85cm] (emb) {\textbf{Windowed ECAPA-TDNN}\\ 1.5~s windows, 0.75~s hop, 192-D, $L_2$-normalized};
+\node[box, below=of emb] (ahc) {\textbf{AHC clustering}\\ cosine distance, average linkage, cut at 0.75};
+\node[box, below=of ahc] (reg) {\textbf{Tier 1: registry match (checked first)}\\ cosine to named centroids $\ge\theta_R=0.68$};
+\node[hl, below=6mm of reg] (rt) {\textbf{Tier 2: open-set router}\\ RBF-SVM, quantum ZZ-SVM or cosine;\\ accept if $s\ge\tau$, else \textit{Unknown-$n$}};
+% Branch B
+\node[box, right=1.2cm of emb] (asr) {\textbf{Turn merge + Prisma ASR}\\ merge gap $\le$0.5~s, $\le$28~s chunks, \texttt{indic-auto}, cached};
+\node[box, right=1.2cm of ahc] (mt) {\textbf{Translation chain}\\ Evon $\rightarrow$ Google gtx $\rightarrow$ MyMemory};
+\node[box, right=1.2cm of reg] (tts) {\textbf{Timbre TTS, one voice per speaker}\\ gender from enrollment or registry};
+\node[tall, right=1.2cm of rt] (trk) {\textbf{Causal track assembly}\\ never before its source turn,\\ no overlap between clips};
+\node[wide, below=8mm of rt, xshift=3.85cm] (out) {\textbf{Speaker-attributed transcript, translation and translated audio}\\ talk-time analytics, per-stage latency, JavaScript Object Notation (JSON) and comma-separated values (CSV) export};
+\begin{scope}[on background layer]
+\node[draw=black!25, fill=black!4, rounded corners=4pt, inner sep=6pt, fit=(emb)(rt),
+      label={[anchor=south west, font=\footnotesize\bfseries]north west:{Branch A: who spoke when, who is it}}] (A) {};
+\node[draw=black!25, fill=black!4, rounded corners=4pt, inner sep=6pt, fit=(asr)(trk),
+      label={[anchor=south west, font=\footnotesize\bfseries]north west:{Branch B: what was said, translated}}] (B) {};
+\end{scope}
+\draw[arr] (in) -- (pre);
+\draw[arr] (pre.south) -- ++(0,-2.5mm) -| ([xshift=2.8cm]emb.north);
+\draw[arr] (emb) -- (ahc);
+\draw[arr] (ahc) -- (reg);
+\draw[arr] (reg) -- node[right, font=\scriptsize]{no match} (rt);
+\draw[arr] (asr) -- (mt);
+\draw[arr] (mt) -- (tts);
+\draw[arr] (tts) -- (trk);
+\draw[arr, dashed] (ahc.east) -- ++(6mm,0) |- node[pos=0.75, above, font=\scriptsize]{turns} (asr.west);
+\draw[arr, dashed] (rt.east) -- ++(6mm,0) |- node[pos=0.75, above, font=\scriptsize]{labels} (tts.west);
+\draw[arr] (rt.south) -- (rt.south |- out.north);
+\draw[arr] (trk.south) -- (trk.south |- out.north);
+\end{tikzpicture}
+\caption{EchoFlow-Q System Architecture (Flowchart)}
+\label{fig:arch}
+\desc{Branch~A turns audio into speaker turns and labels with two tiers: the live registry
+(Tier~1) is checked before the trained open-set router (Tier~2). Branch~B transcribes,
+translates and voices each turn and takes only timestamps and labels from Branch~A (dashed
+arrows).}
+\end{figure*}
+
+\subsection{Datasets}
+All data come from public Hugging Face datasets (Table~\ref{tab:data}): IndicVoices for
+Indian languages, LibriSpeech for English and Indic DiarBench for real meetings. We streamed
+only the slices we needed (425~MB of a 39~GB partition for Kannada). The ECAPA-TDNN encoder
+was pretrained on VoxCeleb, which is not used for evaluation. Kannada-10, Multilingual-16
+and the meeting sets are our own constructions. We also recorded \emph{Live-Cohort-8}: one
+$\approx$61~s enrollment clip from each of eight speakers and a separate 311~s test recording
+in which all eight take turns in Telugu, English, Tamil and Kannada; cross-correlation
+confirmed that the test recording reuses no enrollment audio.
+
+\begin{table*}[!t]
+\centering
+\caption{Dataset Specification}
+\label{tab:data}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{2.55cm}>{\raggedright\arraybackslash}p{3.75cm}>{\raggedright\arraybackslash}p{4.5cm}@{}}
+\toprule
+Dataset (role) & Source & Languages & Split (clips unless stated) & Size & Link \\
+\midrule
+Kannada-10 (kernel study) & Javed \textit{et al.}, 2024~\cite{javed2024indicvoices} & kn & 184 / 47 / 47 / 20 / 30 & 10 enrolled (5F, 5M), 278 clips, 37.5~min; 5 unseen, 50 clips & \url{https://huggingface.co/datasets/ai4bharat/IndicVoices} (Kannada, valid) \\
+Multilingual-16 (cross-lingual) & Javed \textit{et al.}, 2024~\cite{javed2024indicvoices}; Panayotov \textit{et al.}, 2015~\cite{panayotov2015librispeech} & kn, hi, ta, te, ml, bn, pa, en & 144 / 32 / 32 / 32 / 32 & 16 enrolled + 8 impostors, 272 clips & \url{https://huggingface.co/datasets/ai4bharat/IndicVoices}; \url{https://huggingface.co/datasets/openslr/librispeech_asr} (clean/validation) \\
+Synthetic meetings, Track~A & This work (from Kannada-10) & kn & 5 val / 5 test meetings & 10 meetings, $\approx$49~s; 3--4 enrolled + 1 unknown (val: 2, test: 3 disjoint) & With the code~\cite{nallam2026echoflowq} \\
+Bidirectional mixtures & This work (from Multilingual-16) & kn + hi; en + kn & Test only & 71.0~s and 55.3~s; 10 turns, 4 enrolled + 1 impostor each & With the code~\cite{nallam2026echoflowq} \\
+Real meetings, Track~B & Mehendale \textit{et al.}, 2026~\cite{sarvam_diarbench} & kn & Test only & 4 near-field recordings, 13.4~min, 4--6 speakers, 17--40\% overlap & \url{https://huggingface.co/datasets/sarvamai/indic-diarbench} \\
+Live-Cohort-8 & This work (recorded) & te, en, ta, kn & 8 enrollment / 1 test recording; leave-one-speaker-out & 8 speakers; 311.1~s test, 22 turns & Collected by the authors \\
+VoxCeleb1+2 (pretraining only) & Nagrani \textit{et al.}, 2017~\cite{nagrani2017voxceleb} & Multilingual & Not used for evaluation & 1,251 + 6,112 speakers; 153,516 + 1,128,246 utterances & \url{https://www.robots.ox.ac.uk/~vgg/data/voxceleb/} \\
+\bottomrule
+\end{tabular}
+\infer{Splits are listed as Train / Val / Test / Impostor-Cal / Impostor-Test. Impostor-Cal
+speakers are used only to tune thresholds and Impostor-Test speakers only to report results,
+so rejection rates are measured on voices the thresholds never saw. Language codes: kn
+Kannada, hi Hindi, ta Tamil, te Telugu, ml Malayalam, bn Bengali, pa Punjabi, en English.}
+\end{table*}
+
+\subsection{Leak-Free Evaluation Protocol}
+In IndicVoices each speaker has one long recording cut into chunks, so a random split would
+put neighbouring chunks of the same sentence in both train and test. We therefore cut each
+speaker's chunks into contiguous blocks (70/15/15 for Kannada-10, 9/2/2 clips per speaker
+for Multilingual-16) and split unknown speakers by speaker, never by clip. The scaler, PCA
+and angle scales are fitted on training data only; $C$, $\gamma$, $\alpha$, the thresholds
+and the clustering cut are chosen on validation and calibration data, and the test set is
+scored once at the end. An independent audit re-derived every threshold from calibration
+data alone and found no overlap of clips, files or speakers between the sets. The random
+seed is 42 everywhere. Because each speaker's train and test clips come from one session,
+closed-set accuracy is optimistic, so the comparison focuses on open-set rejection, few-shot
+enrollment, noise and short clips.
+
+\subsection{Training and Stress Tests}
+RBF-SVMs are tuned over $C\in\{0.1,1,10,100,1000\}$ and five width multipliers; quantum SVMs
+over the same $C$ values and $\alpha\in\{0.01,\dots,1.0\}$ on precomputed Gram matrices.
+Selection uses validation macro-F1, with ties going to the smoother model. The selected
+6-qubit model uses $C=0.1$ and $\alpha=0.05$. Experiment~A compares RBF, ZZ and Z kernels on
+PCA features with $k\in\{4,6,8\}$. Experiment~B repeats the comparison with only
+$N\in\{3,5,10\}$ training clips per speaker over five seeds. Test clips are also mixed with
+white noise at 20, 10, 5 and 0~dB Signal-to-Noise Ratio (SNR) and cut to their first 1, 2, 3
+or 5~s.
+
+\subsection{Diarization and Two-Tier Attribution}
+Speech is cut into 1.5~s windows with a 0.75~s hop, and the window embeddings are clustered
+by AHC with cosine distance and average linkage. A dendrogram cut at 0.75 gave the lowest
+validation DER among fixed cuts, silhouette selection and other options. Each cluster is
+summarized by its normalized mean embedding and labelled in two tiers: the training-free
+registry first, then the trained open-set router. Each rejected cluster gets its own
+\textit{Unknown-$n$}, so two unknown voices stay separate. Table~\ref{tab:tau} lists the
+router thresholds.
+
+\begin{table}[!htb]
+\centering
+\caption{Router Thresholds $\tau$ Tuned on Calibration Data}
+\label{tab:tau}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Router & Kannada-10 & Multilingual-16 & Score \\
+\midrule
+Cosine to centroids & 0.689 & 0.652 & max cosine \\
+RBF-SVM, 192-D & 9.292 & 15.133 & max OvR decision \\
+RBF-SVM, PCA-6 & 9.290 & 15.174 & max OvR decision \\
+Quantum ZZ, 6 qubits & 9.240 & 15.309 & max OvR decision \\
+\bottomrule
+\end{tabular}
+\infer{The SVM thresholds sit just above the number of pairwise wins needed to win the vote
+(9 for 10 classes, 15 for 16), so a cluster is accepted only when its class beats every
+rival with some margin. Routing uses raw decision values, not Platt-calibrated
+probabilities~\cite{platt1999probabilistic}.}
+\end{table}
+
+\subsection{Multilingual Speech Pipeline}
+Same-speaker turns less than 0.5~s apart are merged, long turns are split at 28~s, and each
+piece is sent to Prisma ASR with a fixed language or automatic language detection. Machine
+Translation (MT) tries a chain of services in order (Gnani Evon, Google \texttt{gtx}, MyMemory); during this
+project the Evon scope was not enabled, so all translations came from the fallbacks. Each
+translated turn is voiced by Gnani Timbre TTS in a distinct voice of the right gender and
+placed on one timeline:
+\begin{equation}
+\boxed{t_i^{\text{out}}=\max\big(t_i^{\text{src}},\;t_{i-1}^{\text{out}}+d_{i-1}+\Delta\big),}
+\label{eq:tts}
+\end{equation}
+where $t_i^{\text{src}}$ and $t_i^{\text{out}}$ are the start times of source turn $i$ and its
+translated clip, $d_{i-1}$ is the length of the previous clip and $\Delta=0.25$~s. A clip
+therefore never starts before its source turn and never overlaps the previous one.
+
+\subsection{Live Speaker Registration}
+Retraining for every new person is impractical, so EchoFlow-Q adds a training-free registry.
+A new speaker's speech is cut into 3~s chunks and the registered centroid is
+\begin{equation}
+\boxed{\bm{\mu}_r=\frac{\sum_{c=1}^{N_r}\hat{\vect{e}}_c}{\lVert\sum_{c=1}^{N_r}\hat{\vect{e}}_c\rVert_2},}
+\label{eq:registry}
+\end{equation}
+where $r$ is the person being registered, $N_r$ is the number of 3~s chunks of their speech,
+$\hat{\vect{e}}_c$ is the unit-norm ECAPA-TDNN embedding of chunk $c$, and $\bm{\mu}_r$ is the
+normalized average embedding (centroid) stored for that person. A cluster is given the registered name when its cosine to $\bm{\mu}_r$ is at least
+$\theta_R=0.68$, a value between the mean same-speaker (0.784) and different-speaker (0.249)
+cosines. The registry stores only the 192-D centroid and the name, never raw audio.
+
+\subsection{Implementation}
+All results were computed on a laptop with an Intel Core i7-13620H CPU, 15.7~GB of memory and
+no GPU, using Python 3.14, PyTorch 2.15, SpeechBrain 1.1.2, scikit-learn 1.9.1, Qiskit 2.6.2
+(exact statevector simulation) and pyannote.metrics 4.2.0. Every number is read from result
+files written by the pipeline scripts, and the code is available at
+\url{https://github.com/dhanushnallam-25/EchoFlowQ}~\cite{nallam2026echoflowq}. A rebuild of the
+Kannada-10 benchmark on a Google Colab GPU gave the same KTA and AUROC values to three
+decimals.
+
+%% ============================================================================
+\section{Results and Discussions}
+%% ============================================================================
+
+\subsection{Verification of the Mathematical Pipeline}
+All 20 linear-algebra checks pass. For the 10-class RBF-SVM on 192-D ECAPA, all 45 pairwise
+duals satisfy every KKT condition (0 violations among 1638 box constraints, 343 free and 890
+bounded support vectors, and 423 non-support vectors). The KKT and PSD checks also hold for
+all 9 classical and 8 quantum Kannada SVMs and the three Multilingual-16 SVMs.
+
+\subsection{Open-Set Speaker Identification on Kannada-10}
+Closed-set accuracy is 1.000 for all four routers, so it cannot separate them.
+Table~\ref{tab:k10open} and Figure~\ref{fig:openbars}(a) instead scores 47 test clips of enrolled speakers together with 30
+clips of three speakers that no model or threshold has seen. The RBF-SVMs never accept an
+unseen speaker (TRR 1.000), at the cost of rejecting a few known clips. The quantum router has
+the highest CCR (0.979) because it accepts more readily, but it gives 7 of the 30
+unseen-speaker clips an enrolled name (FAR 0.233), all of them speaker S03
+(Figure~\ref{fig:opencm}). For a care setting this is the most serious error. On the
+threshold-free AUROC the order is RBF PCA-6 (0.992), RBF-192 (0.988), cosine (0.982) and
+quantum (0.977). The 120-D MFCC baseline also reaches perfect closed-set accuracy, yet
+accepts 16.7\% of unseen speakers against 0.0\% for ECAPA.
+
+\begin{table}[!htb]
+\centering
+\caption{Open-Set Identification on Kannada-10 Test}
+\label{tab:k10open}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Router & CCR & TRR & FAR & AUROC & KTA \\
+\midrule
+Cosine (ECAPA-192) & 0.936 & 0.967 & 0.033 & 0.982 & 0.867 \\
+RBF-SVM (192-D) & 0.872 & \textbf{1.000} & \textbf{0.000} & 0.988 & 0.885 \\
+RBF-SVM (PCA-6) & 0.957 & \textbf{1.000} & \textbf{0.000} & \textbf{0.992} & \textbf{0.968} \\
+Quantum ZZ (6 qubits) & \textbf{0.979} & 0.767 & 0.233 & 0.977 & 0.908 \\
+\bottomrule
+\end{tabular}
+\infer{Results on 47 known clips and 30 clips of three never-seen speakers, using raw scores
+and the thresholds of Table~\ref{tab:tau}; KTA is computed on the training Gram matrix. The
+quantum router's high CCR comes with a high FAR, while both RBF routers accept no unseen
+speaker.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{openset_router_comparison}
+\caption{Open-Set CCR, TRR and AUROC of the Four Routers}
+\label{fig:openbars}
+\desc{Bar charts of the open-set rates using raw decision values. Panel (a) is Kannada-10
+(47 known and 30 unseen-speaker clips) and panel (b) is Multilingual-16 (32 known and 32
+impostor clips from languages not used for calibration), where each clip moves a rate by
+0.031. Panel (b) is too small and too easy to rank the routers, so the comparison relies
+mainly on panel (a).}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.65\textwidth]{openset_confusion_k10}
+\caption{Open-Set Confusion Matrices on Kannada-10 Test}
+\label{fig:opencm}
+\desc{Counts for (a) the 192-D RBF-SVM and (b) the quantum ZZ-SVM. Rows S01--S10 are
+enrolled speakers, row ``Unk.'' holds the 30 unseen-speaker clips and column ``Unk.'' means
+rejection. The RBF model accepts no unseen speaker, while the quantum model accepts 7 unseen
+clips, all as S03.}
+\end{figure*}
+
+\subsection{Classical vs.\ Quantum on the Full Training Set}
+Table~\ref{tab:cvq} compares the kernels on identical PCA features. Closed-set accuracy
+ties, but RBF wins the open-set comparison at every $k$. Classical inference is about
+100--200$\times$ faster per clip, because the quantum cost is the classical simulation of
+$2^k$ amplitudes. The entanglement-free Z map beats the entangled ZZ map at $k=6$ (AUROC 0.988
+vs.\ 0.876), so entanglement adds no useful structure here.
+
+\begin{table*}[!t]
+\centering
+\caption{Experiment A: Classical RBF vs.\ Quantum Kernels on Identical PCA-ECAPA Features
+(\#SV: Number of Support Vectors)}
+\label{tab:cvq}
+\footnotesize
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Model & Acc. & Macro-F1 & CCR & TRR & FAR & AUROC & \#SV & Gram time (s) & ms / clip \\
+\midrule
+Classical RBF, $k=4$ & 0.979 & 0.980 & 0.723 & 1.000 & 0.000 & 0.978 & 162 & 0.002 & 0.04 \\
+Quantum ZZ, $k=4$ & 0.979 & 0.980 & 0.681 & 1.000 & 0.000 & 0.946 & 105 & 1.16 & 6.3 \\
+\midrule
+Classical RBF, $k=6$ & 1.000 & 1.000 & \textbf{0.957} & 1.000 & 0.000 & \textbf{0.989} & 152 & 0.002 & 0.08 \\
+Quantum ZZ, $k=6$ & 1.000 & 1.000 & 0.830 & 0.800 & 0.200 & 0.876 & 172 & 3.10 & 16.3 \\
+Quantum Z (no entanglement), $k=6$ & 1.000 & 1.000 & 0.936 & 1.000 & 0.000 & 0.988 & 131 & 0.63 & 2.0 \\
+\midrule
+Classical RBF, $k=8$ & 1.000 & 1.000 & 0.894 & 1.000 & 0.000 & \textbf{0.989} & 177 & 0.001 & 0.03 \\
+Quantum ZZ, $k=8$ & 0.979 & 0.980 & 0.936 & 0.767 & 0.233 & 0.839 & 176 & 1.11 & 6.1 \\
+\bottomrule
+\end{tabular}
+\infer{Kannada-10 results with Platt-calibrated scores, as produced by the training script.
+The Z map stays close to RBF while the entangled ZZ map
+falls behind, and the much higher quantum cost brings no gain in accuracy.}
+\end{table*}
+
+\subsection{Kernel-Target Alignment, Concentration and Calibration}
+RBF aligns better with speaker identity than ZZ at every qubit count (Table~\ref{tab:kta}).
+For ZZ at $k=6$, KTA rises from 0.509 at $\alpha=0.01$ to a peak of 0.908 at $\alpha=0.05$
+and then falls to 0.223 at $\alpha=1$ (Figure~\ref{fig:kta}). At small $\alpha$ all states are
+nearly identical; at large $\alpha$ the kernel concentrates, and at $\alpha=1$ the mean
+off-diagonal Gram value is 0.016, matching $2^{-6}$ from~\eqref{eq:conc}. The best $\alpha$
+also shrinks as $k$ grows, as concentration theory predicts~\cite{shaydulin2022bandwidth}.
+
+Figure~\ref{fig:gram} shows the three Gram matrices and Figure~\ref{fig:blocks} the mean value
+in every speaker block. The cosine kernel has strong within-speaker blocks (0.78) but also
+high between-speaker similarity (0.25). RBF keeps within-speaker values (0.79) while pushing
+between-speaker similarity almost to zero (0.01). The quantum kernel has weaker
+within-speaker blocks (0.71, down to 0.54 for S08) and more off-block similarity (0.07).
+Platt calibration also hurts the quantum model: for ZZ at $k=6$ the AUROC is 0.876 with
+calibrated probabilities but 0.977 with raw decision values, so all routing uses raw scores.
+
+\begin{table}[!htb]
+\centering
+\caption{Training-Set Centered KTA at the Selected Setting}
+\label{tab:kta}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Kernel & $k=2$ & $k=4$ & $k=6$ & $k=8$ \\
+\midrule
+Classical RBF & \textbf{0.613} & \textbf{0.886} & \textbf{0.968} & \textbf{0.957} \\
+Quantum ZZ & 0.497 & 0.765 & 0.908 & 0.913 \\
+Quantum Z (no entanglement) & 0.575 & 0.738 & 0.850 & 0.908 \\
+\bottomrule
+\end{tabular}
+\infer{On the same PCA-$k$ features, RBF similarity follows speaker identity more closely than
+either quantum map, and going from six to eight qubits barely helps the ZZ kernel.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.75\textwidth]{kta_vs_alpha}
+\caption{KTA of the 6-Qubit ZZ Kernel Against the Bandwidth $\alpha$}
+\label{fig:kta}
+\desc{The curve gives the KTA at every tested $\alpha$, with horizontal lines for RBF on the
+same six features (0.968), RBF on all 192 dimensions (0.885) and the cosine kernel (0.867).
+Panel (a) shows the full sweep, peaking at $\alpha=0.05$ (0.908) and collapsing as the kernel
+concentrates; panel (b) zooms in around the peak.}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.85\textwidth]{kernel_gram_comparison}
+\caption{Training Gram Matrices of the Three Kernels, Sorted by Speaker}
+\label{fig:gram}
+\desc{These are colour-only heatmaps with no numbers inside the cells; brightness shows the
+kernel value on a shared $[0,1]$ scale and dashed lines mark speaker boundaries. Panel (a) is
+the cosine kernel (KTA 0.867), (b) the RBF kernel on PCA-6 (KTA 0.968) and (c) the 6-qubit
+quantum kernel at $\alpha=0.05$ (KTA 0.908). RBF gives the clearest contrast between the
+diagonal speaker blocks and the dark background.}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.9\textwidth]{kernel_block_means}
+\caption{Mean Kernel Value in Every Speaker Block}
+\label{fig:blocks}
+\desc{Unlike the previous figure, this heatmap prints the mean kernel value inside each
+cell for the cosine, RBF and quantum Gram matrices. Bold diagonal values are within-speaker
+similarity and off-diagonal values are between-speaker similarity. The quantum kernel narrows
+the gap between them from both sides, leaving less room for a safe rejection threshold.}
+\end{figure*}
+
+\subsection{Few-Shot Stress Test}
+With as few as three clips per speaker, both kernels keep closed-set macro-F1 of at least
+0.97 (Table~\ref{tab:fewshot}, Figure~\ref{fig:fewshot}). Open-set AUROC, however, is lower
+for the quantum kernel in every setting, and across the 30 few-shot paired runs the quantum
+kernel wins only 4 and loses 26. Reducing the training data therefore does not close the gap.
+
+\begin{table}[!htb]
+\centering
+\caption{Experiment B: Few-Shot Enrollment (RBF / Quantum ZZ)}
+\label{tab:fewshot}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$k$ & $N$ & Macro-F1 & AUROC & Quantum W / L \\
+\midrule
+4 & 3 & 0.983 / 0.976 & 0.984 / 0.941 & 1 / 4 \\
+4 & 5 & 0.971 / 0.971 & 0.992 / 0.929 & 0 / 5 \\
+4 & 10 & 0.980 / 0.980 & 0.993 / 0.953 & 0 / 5 \\
+6 & 3 & 1.000 / 0.996 & 0.987 / 0.974 & 0 / 5 \\
+6 & 5 & 0.996 / 0.996 & 0.987 / 0.971 & 0 / 5 \\
+6 & 10 & 1.000 / 1.000 & 0.986 / 0.977 & 3 / 2 \\
+\bottomrule
+\end{tabular}
+\infer{Means over five seeds for $N$ training clips per speaker. Macro-F1 is nearly equal,
+but the quantum AUROC is lower in every row, and the quantum kernel wins a majority of seeds
+only at $k=6$, $N=10$.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.6\textwidth]{few_shot_classical_vs_quantum}
+\caption{Few-Shot Stress Test: Macro-F1 and AUROC Against Enrollment Size}
+\label{fig:fewshot}
+\desc{Panels (a, b) show closed-set macro-F1 and panels (c, d) open-set AUROC against the
+number of enrollment clips per speaker, for $k=4$ and $k=6$ (mean $\pm$ standard deviation
+over five seeds, values marked at each point). Both kernels name enrolled speakers equally
+well, but the quantum scores separate known from unknown voices less cleanly.}
+\end{figure*}
+
+\subsection{Cross-Lingual Identification}
+On Multilingual-16 (Table~\ref{tab:ml}) every router is 100\% accurate in the closed set in
+every language, and no clip is confused with a speaker of another language, which shows that
+ECAPA-TDNN embeddings work across languages. Six PCA components keep only 43.2\% of the
+variance here, and both six-feature models lose CCR; their few errors fall on Kannada,
+Malayalam and Bengali clips, and the only accepted impostor is Bengali. The perfect cosine
+row was audited: re-embedding all clips and re-deriving the threshold reproduced it exactly.
+With only 32 known and 32 impostor clips, this benchmark is too easy to rank the routers.
+
+\begin{table}[!htb]
+\centering
+\caption{Open-Set Identification on Multilingual-16 Test}
+\label{tab:ml}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Router & CCR & TRR & FAR & AUROC & KTA \\
+\midrule
+Cosine (ECAPA-192) & 1.000 & 1.000 & 0.000 & 1.000 & 0.823 \\
+RBF-SVM (192-D) & 1.000 & 0.969 & 0.031 & 1.000 & 0.840 \\
+RBF-SVM (PCA-6) & 0.906 & 0.969 & 0.031 & 0.991 & 0.604 \\
+Quantum ZZ (6 qubits) & 0.938 & 0.969 & 0.031 & 0.966 & 0.606 \\
+\bottomrule
+\end{tabular}
+\infer{Results on 32 known and 32 impostor clips whose languages were not used for
+calibration. The drop in KTA for both six-feature models shows that PCA compression, more
+than the choice of kernel, hurts when many languages are mixed.}
+\end{table}
+
+\subsection{Robustness to Noise and Short Utterances}
+The 192-D RBF model is the most robust and keeps 1.000 accuracy even at 0~dB
+(Table~\ref{tab:robust}, Figure~\ref{fig:robust}). Reducing to PCA-6 alone costs robustness,
+and on the same six features the quantum kernel degrades fastest: 0.894 accuracy already at
+20~dB and 0.574 on 1~s clips. Reliable identification (accuracy and AUROC both $\ge$0.95)
+needs 2~s of speech for the classical models and 3~s for the quantum kernel.
+
+\begin{table}[!htb]
+\centering
+\caption{Robustness on Kannada-10 Test: Accuracy / AUROC}
+\label{tab:robust}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Condition & Cosine & RBF-192 & RBF PCA-6 & Quantum ZZ \\
+\midrule
+Clean & 1.000/0.982 & 1.000/0.988 & 1.000/0.992 & 1.000/0.977 \\
+20 dB & 1.000/0.971 & 1.000/0.990 & 1.000/0.989 & 0.894/0.962 \\
+10 dB & 1.000/0.967 & 1.000/0.979 & 0.979/0.971 & 0.872/0.962 \\
+5 dB & 1.000/0.951 & 1.000/0.965 & 0.915/0.937 & 0.851/0.937 \\
+0 dB & 0.979/0.924 & 1.000/0.949 & 0.851/0.899 & 0.745/0.896 \\
+\midrule
+First 1 s & 0.979/0.879 & 0.936/0.927 & 0.851/0.919 & 0.574/0.802 \\
+First 2 s & 1.000/0.972 & 1.000/0.991 & 0.979/0.981 & 0.851/0.898 \\
+First 3 s & 1.000/0.982 & 1.000/0.992 & 1.000/0.995 & 0.957/0.950 \\
+First 5 s & 1.000/0.983 & 1.000/0.988 & 1.000/0.991 & 1.000/0.961 \\
+\bottomrule
+\end{tabular}
+\infer{Raw-score results with added white noise (upper rows) and truncated clips (lower rows).
+Keeping all 192 dimensions gives the classifier redundancy, so short or noisy utterances are
+handled best by the 192-D RBF router.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.6\textwidth]{robustness_curves}
+\caption{Accuracy and AUROC Against Noise Level and Utterance Duration}
+\label{fig:robust}
+\desc{Panels (a, b) show closed-set accuracy and panels (c, d) open-set AUROC against SNR
+(left) and clip duration (right) for the four saved Kannada-10 routers; the dotted line marks
+0.95 and quantum values are labelled. The quantum kernel drops much earlier than the 192-D
+models as the input gets worse.}
+\end{figure*}
+
+\subsection{Diarization and Routing}
+On the synthetic meetings (Track~A) the selected configuration reaches 16.7\% DER (7.7\%
+missed speech, 0.0\% false alarm, 9.0\% confusion), and the diarizer over-clusters on two
+meetings. Table~\ref{tab:route} reports routing over the 29 test clusters. The quantum router
+names the most clusters correctly (0.655) by accepting more readily, but it rejects only half
+of the unknown speakers and has the worst time-weighted Identification Error Rate (IER). The
+SVM routers never assign a wrong enrolled name; their errors are cautious rejections of
+small, noisy clusters (Figure~\ref{fig:diar}).
+
+On the real Kannada meetings (Track~B) DER is 38.3\% (24.3\% missed, 0.0\% false alarm,
+14.0\% confusion) and 16.6\% when overlapped speech is excluded (Figure~\ref{fig:der}). Most
+missed speech is overlap, since 17--40\% of each recording is overlapped and the system
+assigns one speaker at a time. None of these speakers is enrolled, and the cosine, RBF-192
+and RBF PCA-6 routers falsely accepted 0 of 55 clusters, against 7\% for the quantum router.
+
+\begin{table}[!htb]
+\centering
+\caption{Routing on Synthetic Test Meetings (29 Clusters)}
+\label{tab:route}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Router & Correct & Unk.\ rej. & Known rej. & Wrong name & IER \\
+\midrule
+Cosine & 0.586 & 1.000 & 0.440 & 0.040 & \textbf{0.171} \\
+RBF-SVM 192-D & 0.552 & 1.000 & 0.520 & 0.000 & 0.236 \\
+RBF-SVM PCA-6 & 0.586 & 1.000 & 0.480 & 0.000 & 0.201 \\
+Quantum ZZ $k=6$ & 0.655 & 0.500 & 0.320 & 0.000 & 0.311 \\
+\bottomrule
+\end{tabular}
+\infer{``Wrong name'' is the share of clusters given a wrong enrolled name. The classical
+routers leave more known clusters as \textit{Unknown}, which is inconvenient, while the
+quantum router lets unknown voices through more often, which is the riskier error.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{diarization_timeline}
+\caption{Who Spoke When on Synthetic Test Meeting 1}
+\label{fig:diar}
+\desc{The rows show the ground truth, the diarization clusters and the labels after RBF-192
+and quantum ZZ routing (grey = rejected as unknown, * = not enrolled); colours follow each
+cluster's majority true speaker. A wrong or split cluster comes from diarization, while a grey
+segment over a correct cluster is a routing decision.}
+\end{figure*}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{der_breakdown}
+\caption{DER Breakdown for Synthetic and Real Meetings}
+\label{fig:der}
+\desc{Each bar splits DER into missed speech, false alarm and speaker confusion (0.25~s
+collar). Track~A is the synthetic meetings and Track~B the real Kannada meetings; the jump on
+real meetings is mostly missed overlapped speech.}
+\end{figure}
+
+\subsection{Speech Recognition and End-to-End System}
+On 15 held-out Kannada clips (2.2~min), Prisma ASR gives 38.2\% WER and 11.3\% CER with a mean
+round trip of 755~ms, and detects Kannada for all 15 clips. CER is the fairer measure for
+Kannada, where one wrong suffix makes a whole word wrong. In the bilingual meetings, automatic
+language detection labelled every turn of 1.5~s or longer correctly. Translations were not
+scored because no human reference translations exist for these data.
+
+Table~\ref{tab:e2e} summarizes four end-to-end runs, and Figures~\ref{fig:ui}--\ref{fig:uispk}
+show the Streamlit application on the 71~s Kannada--Hindi mixture. VAD and windowed embedding
+take most of the time; a 47.7~s meeting with cached speech services takes 5.4~s end to end on
+mains power.
+
+The registry was tested with an English speaker that no trained model had seen, enrolled
+from 13.5~s of speech. The registered speaker's cosine was 0.737 while every other speaker
+scored at most 0.181, so 100\% of the speaker's time received the new name and no other
+speaker's time did. After removal from the registry, all of that time went back to
+\textit{Unknown}.
+
+\begin{table}[!htb]
+\centering
+\caption{End-to-End Runs}
+\label{tab:e2e}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Run & Model set / router & Audio & Clusters & Attributed \\
+\midrule
+Kannada $\rightarrow$ English & Kannada-10 / RBF-192 & 47.7 s & 8 & 78.5\% \\
+Kannada $\rightarrow$ Hindi & Kannada-10 / Quantum & 47.7 s & 8 & 80.6\% \\
+kn+hi $\rightarrow$ en mixture & Multiling.-16 / RBF-192 & 71.0 s & 7 & 89.6\% \\
+en+kn $\rightarrow$ kn mixture & Multiling.-16 / Quantum & 55.3 s & 6 & 77.7\% \\
+\bottomrule
+\end{tabular}
+\infer{``Attributed'' is the share of speaking time given to the correct person. The runs use
+different audio and routers, so they show that the full chain works rather than ranking the
+routers.}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{ui_dashboard}
+\caption{EchoFlow-Q Streamlit Dashboard}
+\label{fig:ui}
+\desc{The application on the bilingual mixture (Multilingual-16, RBF-192 router, English
+output), showing the input and translated audio, summary metrics and the who-spoke-when
+timeline. A carer can review the night without running any code.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{ui_transcript}
+\caption{Speaker-Attributed Transcript View}
+\label{fig:ui2}
+\desc{Each turn shows the source text, the English translation, the open-set margin and the
+TTS voice assigned to the speaker, so weak attributions can be treated as uncertain.}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{ui_speakers}
+\caption{Speaker Summary Cards in the Application}
+\label{fig:uispk}
+\desc{One card per diarized speaker with talk-time share, turns, words, mean confidence margin
+and enrollment status, giving a quick per-person summary of the recording.}
+\end{figure}
+
+\subsection{Real-World Validation on Live-Cohort-8}
+The eight Live-Cohort-8 speakers were enrolled by name from their $\approx$61~s recordings,
+and the unchanged pipeline was run once on the separate 311.1~s test recording, with the
+true speaker of every turn confirmed by the authors. The pipeline produced 7 clusters and 22
+turns, and every cluster matched a registered voice. Overall 18 of 22 turns and 88.3\% of
+the speaking time were named correctly (Table~\ref{tab:live}, Figure~\ref{fig:livetl}). Seven
+speakers were named correctly for 100\% of their time. The exception is Karthikeya: AHC merged
+his four turns with Manikanta's, and the merged centroid matched Manikanta, so the real-world
+error came from clustering, not identification.
+
+To test rejection, each speaker was removed from the registry in turn and their turns were
+re-scored. At $\theta_R=0.68$, 100\% of the held-out speaker's time was rejected as
+\textit{Unknown} for all eight speakers (Table~\ref{tab:livethr}, Figure~\ref{fig:livethr}).
+Lower thresholds name more enrolled speech but start accepting unseen speakers. The test
+recording was labelled mostly Telugu by automatic language detection, translated into English
+and re-voiced into a 309.0~s output track. Figure~\ref{fig:multicos} shows that same-speaker and
+different-speaker cosines stay well separated on all three evaluation sets.
+
+\begin{table}[!htb]
+\centering
+\caption{Live-Cohort-8 Attribution per Speaker ($\theta_R=0.68$)}
+\label{tab:live}
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lcclccc@{}}
+\toprule
+Speaker & Turns & Time (s) & Labeled as & Correct & Turn cosine & Pipeline cos. \\
+\midrule
+Dhanush & 3 & 56.6 & Dhanush & 100\% & 0.63--0.78 & 0.785 \\
+Karthikeya & 4 & 33.3 & Manikanta & 0\% & 0.46--0.75 & 0.851 \\
+Manikanta & 2 & 35.1 & Manikanta & 100\% & 0.84--0.85 & 0.851 \\
+Rajesh & 3 & 15.3 & Rajesh & 100\% & 0.65--0.74 & 0.794 \\
+Ruthwik & 3 & 33.2 & Ruthwik & 100\% & 0.72--0.86 & 0.847 \\
+Sakthi & 2 & 24.9 & Sakthi & 100\% & 0.69--0.77 & 0.770 \\
+Sathwik & 2 & 41.6 & Sathwik & 100\% & 0.80--0.86 & 0.860 \\
+Uday & 3 & 43.9 & Uday & 100\% & 0.78--0.82 & 0.836 \\
+\midrule
+All & 22 & 283.8 & 18/22 turns & 88.3\% & 0.46--0.86 & -- \\
+\bottomrule
+\end{tabular}
+\infer{``Turn cosine'' is the per-turn cosine to the true speaker's centroid and ``Pipeline
+cos.'' is the score of the assigned name. The only failure came from clustering: once two
+speakers were merged, the shared centroid could carry only one name.}
+\end{table}
+
+\begin{table}[!htb]
+\centering
+\caption{Live-Cohort-8 Registry Threshold Trade-Off}
+\label{tab:livethr}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+$\theta_R$ & 0.40 & 0.45 & 0.50 & 0.55 & 0.60 & 0.68 & 0.75 \\
+\midrule
+Attribution & 1.000 & 1.000 & 0.993 & 0.993 & 0.963 & 0.921 & 0.659 \\
+Held-out rejection & 0.288 & 0.472 & 0.755 & 0.957 & 1.000 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\infer{``Attribution'' is the share of enrolled speaking time named correctly with per-turn
+decisions, and ``Held-out rejection'' is the share of a held-out speaker's time rejected in the
+leave-one-speaker-out test. Rejection is complete from 0.60 upward, so $\theta_R=0.68$ is a
+safe, slightly conservative choice.}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{live_cohort_timeline}
+\caption{Live-Cohort-8 Test Recording Timeline}
+\label{fig:livetl}
+\desc{The rows show the author-confirmed reference, the pipeline output at $\theta_R=0.68$
+and per-turn best-match decisions at the same threshold (cross-hatched = wrong label, grey =
+rejected). The pipeline's only error is Karthikeya's four turns, merged with Manikanta by
+AHC.}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{live_cohort_threshold}
+\caption{Live-Cohort-8 Turn Cosines and Threshold Sweep}
+\label{fig:livethr}
+\desc{Panel (a) plots each turn's cosine to the true speaker (circles) and the highest cosine
+to any other enrolled speaker (triangles), with $\theta_R=0.68$ (dashed) and 0.50 (dotted).
+Panel (b) shows the share of enrolled speech named correctly and of held-out speech rejected
+as $\theta_R$ changes.}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.8\textwidth]{multidataset_cosine}
+\caption{Cosine Similarity Across the Three Evaluation Sets}
+\label{fig:multicos}
+\desc{Panel (a) shows the distributions of same-speaker and different-speaker cosines on
+Kannada-10, Multilingual-16 and the Live-Cohort-8 enrollment chunks, with means and equal
+error rates; dashed and dotted lines mark $\theta_R=0.68$ and 0.50. Panel (b) is a heatmap of
+the cosine between the eight registered live-cohort centroids with the value printed in every
+cell; the largest is 0.57, below $\theta_R$.}
+\end{figure*}
+
+\subsection{Why the Classical Kernel Wins}
+The quantum shortfall is a property of the kernel on this task, not an implementation error,
+since every kernel and KKT check passes. First, unless the input angles are kept small, the
+kernel concentrates and KTA falls (0.908 to 0.223 at $k=6$); small angles avoid this but make
+the kernel very sensitive to small changes in the input, which fits its faster loss under
+noise. Second, one qubit per feature limits the model to at most eight PCA features, which
+keep at most 66\% of the variance, while RBF can use all 192 dimensions. Third, the ZZ phase
+structure has no relation to the angular geometry of speaker embeddings, which a
+distance-based kernel follows naturally. Finally, the entanglement-free Z map does as well as
+ZZ, and the quantum kernel costs far more to compute. These findings agree with
+theory~\cite{thanasilp2024concentration,huang2021powerofdata}. The evaluation sets are small
+and come from single sessions, so small differences of one or two clips should not be
+over-interpreted.
+
+%% ============================================================================
+\section{Conclusion}
+%% ============================================================================
+In this project we built EchoFlow-Q, a CPU-only system that records who spoke when, separates
+enrolled people from unknown voices, and translates each turn into the listener's language,
+with night-time Alzheimer's care as the motivating use case. The pipeline combines VAD,
+ECAPA-TDNN embeddings, AHC clustering, a training-free registry and an open-set router with
+cloud speech recognition, translation and TTS. It reached 16.7\% DER on synthetic meetings and
+38.3\% on real Kannada meetings, attributed 88.3\% of speaking time correctly on our own
+eight-speaker recording, and accepted none of 55 never-enrolled real speaker clusters with
+the classical routers.
+
+On the mathematical side, the classical RBF-SVM matched or beat the 6-qubit quantum kernel in
+every open-set comparison under a leak-free protocol. The quantum shortfall is explained by
+kernel concentration, the PCA bottleneck imposed by the qubit count, and a feature map that
+does not match the structure of speaker embeddings. A tuned classical baseline and open-set
+tests were essential, because closed-set accuracy alone made all routers look the same.
+
+%% ============================================================================
+\section{Future Work}
+%% ============================================================================
+The next steps are overlap-aware diarization, translation with IndicTrans2 scored against
+reference translations, trainable quantum feature maps, and testing on recordings collected
+across several sessions and rooms.
+
+\section*{Acknowledgement}
+The authors thank their project guide, Mamatha T.M. (Assistant Professor (Senior Grade)),
+Department of Mathematics, Amrita Vishwa Vidyapeetham, Bengaluru, for guidance; AI4Bharat
+and Sarvam AI for releasing IndicVoices and Indic DiarBench; the SpeechBrain and Qiskit
+communities for open-source tools; and Gnani.ai for access to its speech services.
+
+%% ============================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+%% ============================================================================
+\appendices
+\section{Project Details}
+
+\subsection{Code and Dataset Links}
+\begin{itemize}
+\item Code and reproducibility repository: \url{https://github.com/dhanushnallam-25/EchoFlowQ}
+\item IndicVoices (Kannada-10, Multilingual-16): \url{https://huggingface.co/datasets/ai4bharat/IndicVoices}
+\item LibriSpeech (English part of Multilingual-16): \url{https://huggingface.co/datasets/openslr/librispeech_asr}
+\item Indic DiarBench (real Kannada meetings): \url{https://huggingface.co/datasets/sarvamai/indic-diarbench}
+\item VoxCeleb1+2 (ECAPA-TDNN pretraining only): \url{https://www.robots.ox.ac.uk/~vgg/data/voxceleb/}
+\end{itemize}
+The synthetic meetings, bidirectional mixtures and the Live-Cohort-8 recordings are derived
+or collected by the authors and described in Table~\ref{tab:data}.
+
+\subsection{Contributions of Each Team Member}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}p{2.7cm}p{5.4cm}@{}}
+\toprule
+Member & Contribution \\
+\midrule
+Venkata Satya Dhanush Nallam & [data curation, speech pipeline (ASR, MT, TTS), Streamlit interface, experiments, evaluation] \\
+Challa Gnana Deepika & [system design, quantum kernel, diarization pipeline, paper writing] \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Team Number}
+Team No.: \textbf{1 AIE-F}
+
+\end{document}

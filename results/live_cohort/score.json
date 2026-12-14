@@ -1,0 +1,271 @@
+{
+  "theta_R": 0.68,
+  "reference_speakers": [
+    "Dhanush",
+    "Karthikeya",
+    "Manikanta",
+    "Rajesh",
+    "Ruthwik",
+    "Sakthi",
+    "Sathwik",
+    "Uday"
+  ],
+  "enrolled": [
+    "Dhanush",
+    "Karthikeya",
+    "Manikanta",
+    "Rajesh",
+    "Ruthwik",
+    "Sakthi",
+    "Sathwik",
+    "Uday"
+  ],
+  "pipeline": {
+    "turn_accuracy": 0.8181818181818182,
+    "n_turns_scored": 22,
+    "temporal_accuracy": 0.8827114822252756,
+    "scored_time_s": 283.83000000000004,
+    "per_speaker": {
+      "Dhanush": {
+        "time": 56.58,
+        "correct": 56.58,
+        "labels": {
+          "Dhanush": 56.58
+        },
+        "accuracy": 1.0
+      },
+      "Sakthi": {
+        "time": 24.919999999999998,
+        "correct": 24.919999999999998,
+        "labels": {
+          "Sakthi": 24.92
+        },
+        "accuracy": 1.0
+      },
+      "Rajesh": {
+        "time": 15.260000000000005,
+        "correct": 15.260000000000005,
+        "labels": {
+          "Rajesh": 15.26
+        },
+        "accuracy": 1.0
+      },
+      "Manikanta": {
+        "time": 35.12999999999999,
+        "correct": 35.12999999999999,
+        "labels": {
+          "Manikanta": 35.13
+        },
+        "accuracy": 1.0
+      },
+      "Uday": {
+        "time": 43.91999999999999,
+        "correct": 43.91999999999999,
+        "labels": {
+          "Uday": 43.92
+        },
+        "accuracy": 1.0
+      },
+      "Karthikeya": {
+        "time": 33.28999999999999,
+        "correct": 0.0,
+        "labels": {
+          "Manikanta": 33.29
+        },
+        "accuracy": 0.0
+      },
+      "Sathwik": {
+        "time": 41.56000000000003,
+        "correct": 41.56000000000003,
+        "labels": {
+          "Sathwik": 41.56
+        },
+        "accuracy": 1.0
+      },
+      "Ruthwik": {
+        "time": 33.170000000000016,
+        "correct": 33.170000000000016,
+        "labels": {
+          "Ruthwik": 33.17
+        },
+        "accuracy": 1.0
+      }
+    }
+  },
+  "threshold_sweep_segment_cosine": {
+    "0.4": {
+      "turn_accuracy": 1.0,
+      "temporal_accuracy": 1.0
+    },
+    "0.45": {
+      "turn_accuracy": 1.0,
+      "temporal_accuracy": 1.0
+    },
+    "0.5": {
+      "turn_accuracy": 0.9545454545454546,
+      "temporal_accuracy": 0.9930239932353874
+    },
+    "0.55": {
+      "turn_accuracy": 0.9545454545454546,
+      "temporal_accuracy": 0.9930239932353874
+    },
+    "0.6": {
+      "turn_accuracy": 0.9090909090909091,
+      "temporal_accuracy": 0.9630412570905119
+    },
+    "0.65": {
+      "turn_accuracy": 0.8181818181818182,
+      "temporal_accuracy": 0.9207976605714688
+    },
+    "0.68": {
+      "turn_accuracy": 0.8181818181818182,
+      "temporal_accuracy": 0.9207976605714688
+    },
+    "0.7": {
+      "turn_accuracy": 0.7727272727272727,
+      "temporal_accuracy": 0.8919423598632984
+    },
+    "0.75": {
+      "turn_accuracy": 0.5,
+      "temporal_accuracy": 0.6589507803967164
+    }
+  },
+  "leave_one_out": {
+    "Dhanush": {
+      "held_out_time_s": 56.58,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 56.58
+      },
+      "others_temporal_accuracy": 0.9237
+    },
+    "Karthikeya": {
+      "held_out_time_s": 33.29,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 33.29
+      },
+      "others_temporal_accuracy": 0.9521
+    },
+    "Manikanta": {
+      "held_out_time_s": 35.13,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 35.13
+      },
+      "others_temporal_accuracy": 0.9096
+    },
+    "Rajesh": {
+      "held_out_time_s": 15.26,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 15.26
+      },
+      "others_temporal_accuracy": 0.9418
+    },
+    "Ruthwik": {
+      "held_out_time_s": 33.17,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 33.17
+      },
+      "others_temporal_accuracy": 0.9103
+    },
+    "Sakthi": {
+      "held_out_time_s": 24.92,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 24.92
+      },
+      "others_temporal_accuracy": 0.9132
+    },
+    "Sathwik": {
+      "held_out_time_s": 41.56,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 41.56
+      },
+      "others_temporal_accuracy": 0.9072
+    },
+    "Uday": {
+      "held_out_time_s": 43.92,
+      "held_out_rejected_share": 1.0,
+      "held_out_labels": {
+        "Unknown": 43.92
+      },
+      "others_temporal_accuracy": 0.9063
+    }
+  },
+  "leave_one_out_theta_0.50": {
+    "Dhanush": {
+      "held_out_time_s": 56.58,
+      "rejected_share": 0.4783,
+      "labels": {
+        "Karthikeya": 29.52,
+        "Unknown": 27.06
+      }
+    },
+    "Karthikeya": {
+      "held_out_time_s": 33.29,
+      "rejected_share": 0.3755,
+      "labels": {
+        "Manikanta": 20.79,
+        "Unknown": 12.5
+      }
+    },
+    "Manikanta": {
+      "held_out_time_s": 35.13,
+      "rejected_share": 0.4509,
+      "labels": {
+        "Sakthi": 19.29,
+        "Unknown": 15.84
+      }
+    },
+    "Rajesh": {
+      "held_out_time_s": 15.26,
+      "rejected_share": 1.0,
+      "labels": {
+        "Unknown": 15.26
+      }
+    },
+    "Ruthwik": {
+      "held_out_time_s": 33.17,
+      "rejected_share": 1.0,
+      "labels": {
+        "Unknown": 33.17
+      }
+    },
+    "Sakthi": {
+      "held_out_time_s": 24.92,
+      "rejected_share": 1.0,
+      "labels": {
+        "Unknown": 24.92
+      }
+    },
+    "Sathwik": {
+      "held_out_time_s": 41.56,
+      "rejected_share": 1.0,
+      "labels": {
+        "Unknown": 41.56
+      }
+    },
+    "Uday": {
+      "held_out_time_s": 43.92,
+      "rejected_share": 1.0,
+      "labels": {
+        "Unknown": 43.92
+      }
+    }
+  },
+  "loo_rejected_share_by_threshold": {
+    "0.4": 0.2876,
+    "0.45": 0.4716,
+    "0.5": 0.7548,
+    "0.55": 0.9567,
+    "0.6": 1.0,
+    "0.65": 1.0,
+    "0.68": 1.0,
+    "0.7": 1.0,
+    "0.75": 1.0
+  }
+}

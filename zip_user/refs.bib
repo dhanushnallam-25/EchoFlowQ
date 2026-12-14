@@ -1,0 +1,632 @@
+% ============================================================================
+% refs.bib for EchoFlow-Q (IEEEtran style).
+% ============================================================================
+
+% ---------- Dataset / benchmark papers (checked online) ----------
+@inproceedings{javed2024indicvoices,
+  author    = {Tahir Javed and Janki Nawale and Eldho George and Sakshi Joshi and Kaushal Bhogale and Deovrat Mehendale and Ishvinder Sethi and Aparna Ananthanarayanan and Hafsah Faquih and Pratiti Palit and Sneha Ravishankar and Saranya Sukumaran and Tripura Panchagnula and Sunjay Murali and Kunal Gandhi and Ambujavalli R and Manickam M and C Vaijayanthi and Krishnan Karunganni and Pratyush Kumar and Mitesh Khapra},
+  title     = {{IndicVoices}: Towards building an inclusive multilingual speech dataset for {Indian} languages},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  address   = {Bangkok, Thailand},
+  publisher = {Association for Computational Linguistics},
+  year      = {2024},
+  pages     = {10740--10782},
+  doi       = {10.18653/v1/2024.findings-acl.639}
+}
+
+@inproceedings{panayotov2015librispeech,
+  author    = {Vassil Panayotov and Guoguo Chen and Daniel Povey and Sanjeev Khudanpur},
+  title     = {{LibriSpeech}: An {ASR} corpus based on public domain audio books},
+  booktitle = {Proc. IEEE Int. Conf. Acoustics, Speech and Signal Processing (ICASSP)},
+  year      = {2015},
+  pages     = {5206--5210},
+  doi       = {10.1109/ICASSP.2015.7178964}
+}
+
+% Key kept as in the original manuscript; the entry is now the benchmark paper.
+@misc{sarvam_diarbench,
+  author       = {Deovrat Mehendale and Aditya Mehndiratta and Dhruv Rathi and Kaushal Bhogale and Mitesh M. Khapra},
+  title        = {{Indic DiarBench}: A multilingual joint diarization and {ASR} benchmark for {Indian} languages},
+  howpublished = {{arXiv} preprint arXiv:2607.23808; to appear in Proc. Interspeech 2026},
+  year         = {2026}
+} % VERIFY arXiv number and final Interspeech proceedings details
+
+@inproceedings{nagrani2017voxceleb,
+  author    = {Arsha Nagrani and Joon Son Chung and Andrew Zisserman},
+  title     = {{VoxCeleb}: A large-scale speaker identification dataset},
+  booktitle = {Proc. Interspeech},
+  year      = {2017},
+  pages     = {2616--2620}
+} % VERIFY
+
+@inproceedings{chung2018voxceleb2,
+  author    = {Joon Son Chung and Arsha Nagrani and Andrew Zisserman},
+  title     = {{VoxCeleb2}: Deep speaker recognition},
+  booktitle = {Proc. Interspeech},
+  year      = {2018},
+  pages     = {1086--1090}
+} % VERIFY
+
+% ---------- Project repository ----------
+@misc{nallam2026echoflowq,
+  author       = {Venkata Satya Dhanush Nallam and Challa Gnana Deepika},
+  title        = {{EchoFlow-Q}: source code, scripts and result files},
+  howpublished = {\url{https://github.com/dhanushnallam-25/EchoFlowQ.git}},
+  year         = {2026}
+}
+
+% ---------- Speaker recognition and diarization ----------
+@article{reynolds2000gmmubm,
+  author  = {Douglas A. Reynolds and Thomas F. Quatieri and Robert B. Dunn},
+  title   = {Speaker verification using adapted {Gaussian} mixture models},
+  journal = {Digital Signal Processing},
+  volume  = {10},
+  number  = {1--3},
+  pages   = {19--41},
+  year    = {2000}
+} % VERIFY
+
+@article{dehak2011ivector,
+  author  = {Najim Dehak and Patrick J. Kenny and R{\'e}da Dehak and Pierre Dumouchel and Pierre Ouellet},
+  title   = {Front-end factor analysis for speaker verification},
+  journal = {IEEE Trans. Audio, Speech, Lang. Process.},
+  volume  = {19},
+  number  = {4},
+  pages   = {788--798},
+  year    = {2011}
+} % VERIFY
+
+@inproceedings{snyder2018xvector,
+  author    = {David Snyder and Daniel Garcia-Romero and Gregory Sell and Daniel Povey and Sanjeev Khudanpur},
+  title     = {X-vectors: Robust {DNN} embeddings for speaker recognition},
+  booktitle = {Proc. IEEE Int. Conf. Acoustics, Speech and Signal Processing (ICASSP)},
+  year      = {2018},
+  pages     = {5329--5333}
+} % VERIFY
+
+@inproceedings{desplanques2020ecapa,
+  author    = {Brecht Desplanques and Jenthe Thienpondt and Kris Demuynck},
+  title     = {{ECAPA-TDNN}: Emphasized channel attention, propagation and aggregation in {TDNN} based speaker verification},
+  booktitle = {Proc. Interspeech},
+  year      = {2020},
+  pages     = {3830--3834},
+  doi       = {10.21437/Interspeech.2020-2650}
+} % VERIFY
+
+@misc{ravanelli2021speechbrain,
+  author       = {Mirco Ravanelli and others},
+  title        = {{SpeechBrain}: A general-purpose speech toolkit},
+  howpublished = {{arXiv} preprint arXiv:2106.04624},
+  year         = {2021}
+} % VERIFY (author list shortened with "and others")
+
+@article{scheirer2013openset,
+  author  = {Walter J. Scheirer and Anderson de Rezende Rocha and Archana Sapkota and Terrance E. Boult},
+  title   = {Toward open set recognition},
+  journal = {IEEE Trans. Pattern Anal. Mach. Intell.},
+  volume  = {35},
+  number  = {7},
+  pages   = {1757--1772},
+  year    = {2013}
+} % VERIFY
+
+@article{park2022diarizationreview,
+  author  = {Tae Jin Park and others},
+  title   = {A review of speaker diarization: Recent advances with deep learning},
+  journal = {Computer Speech \& Language},
+  volume  = {72},
+  pages   = {101317},
+  year    = {2022}
+} % VERIFY (author list shortened)
+
+@inproceedings{dawalatabad2021ecapadiar,
+  author    = {Nauman Dawalatabad and Mirco Ravanelli and Fran{\c{c}}ois Grondin and Jenthe Thienpondt and Brecht Desplanques and Hwidong Na},
+  title     = {{ECAPA-TDNN} embeddings for speaker diarization},
+  booktitle = {Proc. Interspeech},
+  year      = {2021},
+  pages     = {3560--3564}
+} % VERIFY
+
+@inproceedings{sell2014plda,
+  author    = {Gregory Sell and Daniel Garcia-Romero},
+  title     = {Speaker diarization with {PLDA} i-vector scoring and unsupervised calibration},
+  booktitle = {Proc. IEEE Spoken Language Technology Workshop (SLT)},
+  year      = {2014},
+  pages     = {413--417}
+} % VERIFY
+
+@inproceedings{bredin2020pyannote,
+  author    = {Herv{\'e} Bredin and Ruiqing Yin and Juan Manuel Coria and Gregory Gelly and Pavel Korshunov and Marvin Lavechin and Diego Fustes and Hadrien Titeux and Wassim Bouaziz and Marie-Philippe Gill},
+  title     = {{pyannote.audio}: Neural building blocks for speaker diarization},
+  booktitle = {Proc. IEEE Int. Conf. Acoustics, Speech and Signal Processing (ICASSP)},
+  year      = {2020},
+  pages     = {7124--7128}
+} % VERIFY
+
+@inproceedings{ryant2021dihard3,
+  author    = {Neville Ryant and Prachi Singh and Venkat Krishnamohan and Rajat Varma and Kenneth Church and Christopher Cieri and Jun Du and Sriram Ganapathy and Mark Liberman},
+  title     = {The third {DIHARD} diarization challenge},
+  booktitle = {Proc. Interspeech},
+  year      = {2021},
+  pages     = {3570--3574}
+} % VERIFY
+
+@inproceedings{bredin2017metrics,
+  author    = {Herv{\'e} Bredin},
+  title     = {{pyannote.metrics}: A toolkit for reproducible evaluation, diagnostic, and error analysis of speaker diarization systems},
+  booktitle = {Proc. Interspeech},
+  year      = {2017},
+  pages     = {3587--3591}
+} % VERIFY
+
+@misc{silero2021vad,
+  author       = {{Silero Team}},
+  title        = {{Silero VAD}: Pre-trained enterprise-grade voice activity detector},
+  howpublished = {\url{https://github.com/snakers4/silero-vad}},
+  year         = {2021}
+} % VERIFY
+
+% ---------- Quantum kernels and QML ----------
+@article{havlicek2019supervised,
+  author  = {Vojtech Havl{\'\i}{\v{c}}ek and Antonio D. C{\'o}rcoles and Kristan Temme and Aram W. Harrow and Abhinav Kandala and Jerry M. Chow and Jay M. Gambetta},
+  title   = {Supervised learning with quantum-enhanced feature spaces},
+  journal = {Nature},
+  volume  = {567},
+  pages   = {209--212},
+  year    = {2019},
+  doi     = {10.1038/s41586-019-0980-2}
+} % VERIFY
+
+@article{schuld2019featurehilbert,
+  author  = {Maria Schuld and Nathan Killoran},
+  title   = {Quantum machine learning in feature {Hilbert} spaces},
+  journal = {Phys. Rev. Lett.},
+  volume  = {122},
+  number  = {4},
+  pages   = {040504},
+  year    = {2019}
+} % VERIFY
+
+@article{thanasilp2024concentration,
+  author  = {Supanut Thanasilp and Samson Wang and M. Cerezo and Zo{\"e} Holmes},
+  title   = {Exponential concentration in quantum kernel methods},
+  journal = {Nature Communications},
+  volume  = {15},
+  pages   = {5200},
+  year    = {2024}
+} % VERIFY
+
+@misc{schuld2021kernel,
+  author       = {Maria Schuld},
+  title        = {Supervised quantum machine learning models are kernel methods},
+  howpublished = {{arXiv} preprint arXiv:2101.11020},
+  year         = {2021}
+} % VERIFY
+
+@article{huang2021powerofdata,
+  author  = {Hsin-Yuan Huang and Michael Broughton and Masoud Mohseni and Ryan Babbush and Sergio Boixo and Hartmut Neven and Jarrod R. McClean},
+  title   = {Power of data in quantum machine learning},
+  journal = {Nature Communications},
+  volume  = {12},
+  pages   = {2631},
+  year    = {2021}
+} % VERIFY
+
+@article{shaydulin2022bandwidth,
+  author  = {Ruslan Shaydulin and Stefan M. Wild},
+  title   = {Importance of kernel bandwidth in quantum machine learning},
+  journal = {Phys. Rev. A},
+  volume  = {106},
+  number  = {4},
+  pages   = {042407},
+  year    = {2022}
+} % VERIFY
+
+@article{hubregtsen2022training,
+  author  = {Thomas Hubregtsen and David Wierichs and Elies Gil-Fuster and Peter-Jan H. S. Derks and Paul K. Faehrmann and Johannes Jakob Meyer},
+  title   = {Training quantum embedding kernels on near-term quantum computers},
+  journal = {Phys. Rev. A},
+  volume  = {106},
+  number  = {4},
+  pages   = {042431},
+  year    = {2022}
+} % VERIFY
+
+@inproceedings{cristianini2001kta,
+  author    = {Nello Cristianini and John Shawe-Taylor and Andr{\'e} Elisseeff and Jaz Kandola},
+  title     = {On kernel-target alignment},
+  booktitle = {Advances in Neural Information Processing Systems 14},
+  year      = {2001},
+  pages     = {367--373}
+} % VERIFY
+
+@article{cortes2012centered,
+  author  = {Corinna Cortes and Mehryar Mohri and Afshin Rostamizadeh},
+  title   = {Algorithms for learning kernels based on centered alignment},
+  journal = {J. Mach. Learn. Res.},
+  volume  = {13},
+  pages   = {795--828},
+  year    = {2012}
+} % VERIFY
+
+@article{mcclean2018barren,
+  author  = {Jarrod R. McClean and Sergio Boixo and Vadim N. Smelyanskiy and Ryan Babbush and Hartmut Neven},
+  title   = {Barren plateaus in quantum neural network training landscapes},
+  journal = {Nature Communications},
+  volume  = {9},
+  pages   = {4812},
+  year    = {2018}
+} % VERIFY
+
+@article{preskill2018nisq,
+  author  = {John Preskill},
+  title   = {Quantum computing in the {NISQ} era and beyond},
+  journal = {Quantum},
+  volume  = {2},
+  pages   = {79},
+  year    = {2018}
+} % VERIFY
+
+@article{perez2020reuploading,
+  author  = {Adri{\'a}n P{\'e}rez-Salinas and Alba Cervera-Lierta and Elies Gil-Fuster and Jos{\'e} I. Latorre},
+  title   = {Data re-uploading for a universal quantum classifier},
+  journal = {Quantum},
+  volume  = {4},
+  pages   = {226},
+  year    = {2020}
+} % VERIFY
+
+@article{glick2024covariant,
+  author  = {Jennifer R. Glick and Tanvi P. Gujarati and Antonio D. C{\'o}rcoles and Youngseok Kim and Abhinav Kandala and Jay M. Gambetta and Kristan Temme},
+  title   = {Covariant quantum kernels for data with group structure},
+  journal = {Nature Physics},
+  volume  = {20},
+  pages   = {479--483},
+  year    = {2024}
+} % VERIFY
+
+@inproceedings{yang2021qcnn,
+  author    = {Chao-Han Huck Yang and Jun Qi and Samuel Yen-Chi Chen and Pin-Yu Chen and Sabato Marco Siniscalchi and Xiaoli Ma and Chin-Hui Lee},
+  title     = {Decentralizing feature extraction with quantum convolutional neural network for automatic speech recognition},
+  booktitle = {Proc. IEEE Int. Conf. Acoustics, Speech and Signal Processing (ICASSP)},
+  year      = {2021},
+  pages     = {6523--6527}
+} % VERIFY
+
+@article{cerezo2021vqa,
+  author  = {M. Cerezo and others},
+  title   = {Variational quantum algorithms},
+  journal = {Nature Reviews Physics},
+  volume  = {3},
+  pages   = {625--644},
+  year    = {2021}
+} % VERIFY (author list shortened)
+
+% ---------- Indic ASR / MT / TTS ----------
+@inproceedings{radford2023whisper,
+  author    = {Alec Radford and Jong Wook Kim and Tao Xu and Greg Brockman and Christine McLeavey and Ilya Sutskever},
+  title     = {Robust speech recognition via large-scale weak supervision},
+  booktitle = {Proc. 40th Int. Conf. Machine Learning (ICML)},
+  series    = {PMLR},
+  volume    = {202},
+  year      = {2023},
+  pages     = {28492--28518}
+} % VERIFY
+
+@misc{gnani_docs,
+  author       = {{Gnani.ai}},
+  title        = {Gnani.ai {API} documentation (Prisma speech-to-text, Evon, Timbre)},
+  howpublished = {https://docs.gnani.ai/api/introduction/introduction},
+  year         = {2026}
+} % TODO: add the documentation URL and access date
+
+@article{gala2023indictrans2,
+  author  = {Jay Gala and others},
+  title   = {{IndicTrans2}: Towards high-quality and accessible machine translation models for all 22 scheduled {Indian} languages},
+  journal = {Trans. Mach. Learn. Res.},
+  year    = {2023}
+} % VERIFY (author list shortened)
+
+% ---------- Mathematics, optimisation, metrics, software ----------
+@article{davis1980mfcc,
+  author  = {Steven B. Davis and Paul Mermelstein},
+  title   = {Comparison of parametric representations for monosyllabic word recognition in continuously spoken sentences},
+  journal = {IEEE Trans. Acoust., Speech, Signal Process.},
+  volume  = {28},
+  number  = {4},
+  pages   = {357--366},
+  year    = {1980}
+} % VERIFY
+
+@book{jolliffe2002pca,
+  author    = {I. T. Jolliffe},
+  title     = {Principal Component Analysis},
+  edition   = {2nd},
+  publisher = {Springer},
+  address   = {New York, NY, USA},
+  year      = {2002}
+}
+
+@article{eckart1936approximation,
+  author  = {Carl Eckart and Gale Young},
+  title   = {The approximation of one matrix by another of lower rank},
+  journal = {Psychometrika},
+  volume  = {1},
+  number  = {3},
+  pages   = {211--218},
+  year    = {1936}
+}
+
+@article{cortes1995svm,
+  author  = {Corinna Cortes and Vladimir Vapnik},
+  title   = {Support-vector networks},
+  journal = {Machine Learning},
+  volume  = {20},
+  number  = {3},
+  pages   = {273--297},
+  year    = {1995}
+}
+
+@book{boyd2004convex,
+  author    = {Stephen Boyd and Lieven Vandenberghe},
+  title     = {Convex Optimization},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge, U.K.},
+  year      = {2004}
+}
+
+@article{chang2011libsvm,
+  author  = {Chih-Chung Chang and Chih-Jen Lin},
+  title   = {{LIBSVM}: A library for support vector machines},
+  journal = {ACM Trans. Intell. Syst. Technol.},
+  volume  = {2},
+  number  = {3},
+  pages   = {27:1--27:27},
+  year    = {2011}
+}
+
+@incollection{platt1999probabilistic,
+  author    = {John C. Platt},
+  title     = {Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods},
+  booktitle = {Advances in Large Margin Classifiers},
+  publisher = {MIT Press},
+  address   = {Cambridge, MA, USA},
+  year      = {1999},
+  pages     = {61--74}
+}
+
+@inproceedings{morris2004wer,
+  author    = {Andrew Cameron Morris and Viktoria Maier and Phil Green},
+  title     = {From {WER} and {RIL} to {MER} and {WIL}: Improved evaluation measures for connected speech recognition},
+  booktitle = {Proc. Interspeech (ICSLP)},
+  year      = {2004},
+  pages     = {2765--2768}
+} % VERIFY
+
+@inproceedings{paszke2019pytorch,
+  author    = {Adam Paszke and others},
+  title     = {{PyTorch}: An imperative style, high-performance deep learning library},
+  booktitle = {Advances in Neural Information Processing Systems 32},
+  year      = {2019}
+} % VERIFY (author list shortened)
+
+@article{pedregosa2011sklearn,
+  author  = {Fabian Pedregosa and others},
+  title   = {Scikit-learn: Machine learning in {Python}},
+  journal = {J. Mach. Learn. Res.},
+  volume  = {12},
+  pages   = {2825--2830},
+  year    = {2011}
+} % VERIFY (author list shortened)
+
+@misc{javadi2024qiskit,
+  author       = {Ali Javadi-Abhari and others},
+  title        = {Quantum computing with {Qiskit}},
+  howpublished = {{arXiv} preprint arXiv:2405.08810},
+  year         = {2024}
+} % VERIFY (author list shortened)
+%% ---------------------------------------------------------------------------
+%% Clinical / assistive-monitoring references (added for the dementia-care framing)
+%% ---------------------------------------------------------------------------
+
+@article{alz2024facts,
+  author  = {{Alzheimer's Association}},
+  title   = {2024 {Alzheimer's} disease facts and figures},
+  journal = {Alzheimer's \& Dementia},
+  volume  = {20}, number = {5}, pages = {3708--3821}, year = {2024}
+}
+
+@techreport{who2021dementia,
+  author      = {{World Health Organization}},
+  title       = {Global Status Report on the Public Health Response to Dementia},
+  institution = {World Health Organization},
+  address     = {Geneva, Switzerland}, year = {2021}
+}
+
+@article{lee2023indiadementia,
+  author  = {J. Lee and E. Meijer and K. M. Langa and M. Ganguli and M. Varghese and A. Banerjee and others},
+  title   = {Prevalence of dementia in {India}: National and state estimates from a nationwide study},
+  journal = {Alzheimer's \& Dementia},
+  volume  = {19}, number = {7}, pages = {2898--2912}, year = {2023}
+}
+
+@article{khachiyants2011sundown,
+  author  = {N. Khachiyants and D. Trinkle and S. J. Son and K. Y. Kim},
+  title   = {Sundown syndrome in persons with dementia: An update},
+  journal = {Psychiatry Investigation},
+  volume  = {8}, number = {4}, pages = {275--287}, year = {2011}
+}
+
+@article{canevelli2016sundowning,
+  author  = {M. Canevelli and M. Valletta and A. Trebbastoni and G. Sarli and F. D'Antonio and L. Tariciotti and C. de Lena and G. Bruno},
+  title   = {Sundowning in dementia: Clinical relevance, pathophysiological determinants, and therapeutic approaches},
+  journal = {Frontiers in Medicine},
+  volume  = {3}, pages = {73}, year = {2016}
+}
+
+@article{peterderex2015sleep,
+  author  = {L. Peter-Derex and P. Yammine and H. Bastuji and B. Croisile},
+  title   = {Sleep and {Alzheimer's} disease},
+  journal = {Sleep Medicine Reviews},
+  volume  = {19}, pages = {29--38}, year = {2015}
+}
+
+@article{lai2003wandering,
+  author  = {C. K. Y. Lai and D. G. Arthur},
+  title   = {Wandering behaviour in people with dementia},
+  journal = {Journal of Advanced Nursing},
+  volume  = {44}, number = {2}, pages = {173--182}, year = {2003}
+}
+
+@article{mcmurtray2009language,
+  author  = {A. McMurtray and E. Saito and B. Nakamoto},
+  title   = {Language preference and development of dementia among bilingual individuals},
+  journal = {Hawaii Medical Journal},
+  volume  = {68}, number = {9}, pages = {223--226}, year = {2009}
+}
+
+@article{goth2018language,
+  author  = {U. S. Goth and B. S. Str{\o}m},
+  title   = {Language disintegration: Communication ability in elderly immigrants with dementia},
+  journal = {The Lancet Public Health},
+  volume  = {3}, year = {2018}
+}
+
+@article{manchon2015impairment,
+  title={Impairment of both languages in late bilinguals with dementia of the Alzheimer type},
+  author={Manchon, M{\'e}lanie and Buetler, Karin and Colombo, Fran{\c{c}}oise and Spierer, Lucas and Assal, Fr{\'e}d{\'e}ric and Annoni, Jean-Marie},
+  journal={Bilingualism: Language and Cognition},
+  volume={18},
+  number={1},
+  pages={90--100},
+  year={2015},
+  publisher={Cambridge University Press}
+}
+
+@article{rashidi2013aal,
+  author  = {P. Rashidi and A. Mihailidis},
+  title   = {A survey on ambient-assisted living tools for older adults},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  volume  = {17}, number = {3}, pages = {579--590}, year = {2013}
+}
+
+@article{bharucha2009dementiatech,
+  author  = {A. J. Bharucha and V. Anand and J. Forlizzi and M. A. Dew and C. F. Reynolds and S. Stevens and H. Wactlar},
+  title   = {Intelligent assistive technology applications to dementia care: Current capabilities, limitations, and future challenges},
+  journal = {The American Journal of Geriatric Psychiatry},
+  volume  = {17}, number = {2}, pages = {88--104}, year = {2009}
+}
+
+@article{vacher2011audiosensing,
+  author  = {M. Vacher and F. Portet and A. Fleury and N. Noury},
+  title   = {Development of audio sensing technology for ambient assisted living: Applications and challenges},
+  journal = {International Journal of E-Health and Medical Communications},
+  volume  = {2}, number = {1}, pages = {35--54}, year = {2011}
+}
+
+@inproceedings{vacher2010challenges,
+  author    = {M. Vacher and F. Portet and A. Fleury and N. Noury},
+  title     = {Challenges in the processing of audio channels for ambient assisted living},
+  booktitle = {Proc. IEEE Int. Conf. e-Health Networking, Applications and Services (Healthcom)},
+  year      = {2010}
+}
+
+@article{portet2013voice,
+  author  = {F. Portet and M. Vacher and C. Golanski and C. Roux and B. Meillon},
+  title   = {Design and evaluation of a smart home voice interface for the elderly: Acceptability and objection aspects},
+  journal = {Personal and Ubiquitous Computing},
+  volume  = {17}, number = {1}, pages = {127--144}, year = {2013}
+}
+
+@article{vipperla2010ageing,
+  author  = {R. Vipperla and S. Renals and J. Frankel},
+  title   = {Ageing voices: The effect of changes in voice parameters on {ASR} performance},
+  journal = {EURASIP Journal on Audio, Speech, and Music Processing},
+  volume  = {2010}, pages = {525783}, year = {2010}
+}
+
+@article{konig2015speech,
+  author  = {A. K{\"o}nig and A. Satt and A. Sorin and R. Hoory and O. Toledo-Ronen and A. Derreumaux and others},
+  title   = {Automatic speech analysis for the assessment of patients with predementia and {Alzheimer's} disease},
+  journal = {Alzheimer's \& Dementia: Diagnosis, Assessment \& Disease Monitoring},
+  volume  = {1}, number = {1}, pages = {112--124}, year = {2015}
+}
+
+@inproceedings{luz2020adress,
+  author    = {S. Luz and F. Haider and S. de la Fuente and D. Fromm and B. MacWhinney},
+  title     = {{Alzheimer's} dementia recognition through spontaneous speech: The {ADReSS} challenge},
+  booktitle = {Proc. Interspeech},
+  pages     = {2172--2176}, year = {2020}
+}
+
+@techreport{platt1998smo,
+  author      = {J. C. Platt},
+  title       = {Sequential Minimal Optimization: A Fast Algorithm for Training Support Vector Machines},
+  institution = {Microsoft Research},
+  number      = {MSR-TR-98-14},
+  year        = {1998}
+}
+
+@article{fan2005working,
+  author  = {R.-E. Fan and P.-H. Chen and C.-J. Lin},
+  title   = {Working set selection using second order information for training support vector machines},
+  journal = {Journal of Machine Learning Research},
+  volume  = {6}, pages = {1889--1918}, year = {2005}
+}
+
+@misc{hf_indicvoices,
+  author       = {{AI4Bharat}},
+  title        = {{IndicVoices} dataset card},
+  howpublished = {\url{https://huggingface.co/datasets/ai4bharat/IndicVoices}},
+  year         = {2024}
+}
+
+@misc{hf_librispeech,
+  author       = {{OpenSLR}},
+  title        = {{LibriSpeech ASR} dataset card},
+  howpublished = {\url{https://huggingface.co/datasets/openslr/librispeech_asr}},
+  year         = {2015}
+}
+
+@misc{voxceleb_site,
+  author       = {{Visual Geometry Group, University of Oxford}},
+  title        = {{VoxCeleb} datasets},
+  howpublished = {\url{https://www.robots.ox.ac.uk/~vgg/data/voxceleb/}},
+  year         = {2018}
+}
+
+@misc{hf_diarbench,
+  author       = {{Sarvam AI}},
+  title        = {indic-diarbench dataset card},
+  howpublished = {\url{https://huggingface.co/datasets/sarvamai/indic-diarbench}},
+  year         = {2026}
+}
+
+@article{mamatha2024ellipsoid,
+  author  = {TM Mamatha and B Venkatesh and P Senthil Kumar and S Mullai Venthan and MS Nisha and others},
+  title   = {Numerical Integration of Some Arbitrary Functions over an Ellipsoid by Discretizing into Hexahedral Elements for Biomaterial Studies},
+  journal = {International Journal of Chemical Engineering},
+  volume  = {2024},
+  number  = {1},
+  pages   = {5321249},
+  year    = {2024},
+  doi     = {10.1155/2024/5321249}
+}
+
+@article{reddy2026radiator,
+  author  = {TMM Irigela Bharghava Vardhan Reddy and Yeluguri Sahith and Janamanchi Naga and others},
+  title   = {Enhanced Thermal Control in Space Radiators: An {SQP}-Based Optimization Approach},
+  journal = {Journal of Advance Research in Aeronautics and Space Science},
+  volume  = {13},
+  number  = {1},
+  pages   = {1--4},
+  year    = {2026}
+}
+
+@article{ram_elevator,
+  author  = {TMM Valluri Keerthi Ram and Kamma Ajay Nageswara Rao and Gokavarapu Abhay},
+  title   = {Elevator Optimization With Real-World Constraint: Weight-Aware Algorithm},
+  journal = {Journal of Engineering Design and Analysis},
+  year    = {2026}
+}
+

@@ -82,6 +82,22 @@ def windows_to_turns(windows: np.ndarray, region: np.ndarray, regions: list, lab
     return [(float(s), float(e), int(l)) for s, e, l in turns if e - s > 1e-3]
 
 
+def turn_embeddings(emb: np.ndarray, windows: np.ndarray, labels: np.ndarray,
+                    turns: list[tuple[float, float, int]]) -> np.ndarray:
+    """One L2-normalised embedding per turn = mean of the turn's own windows (same cluster, centre inside the turn).
+    A turn always contains ≥1 window centre by construction; the nearest same-cluster window is a safety fallback."""
+    centers = np.asarray(windows, np.float64).reshape(-1, 2).mean(1)
+    out = []
+    for s, e, lab in turns:
+        own = np.where((labels == lab) & (centers >= s - 1e-6) & (centers <= e + 1e-6))[0]
+        if not len(own):
+            same = np.where(labels == lab)[0]
+            own = same[[np.argmin(np.abs(centers[same] - (s + e) / 2))]]
+        m = emb[own].mean(0)
+        out.append(m / max(np.linalg.norm(m), 1e-10))
+    return np.stack(out).astype(np.float32) if out else np.zeros((0, emb.shape[1]), np.float32)
+
+
 def centroids(emb: np.ndarray, labels: np.ndarray) -> dict[int, np.ndarray]:
     out = {}
     for c in np.unique(labels):
